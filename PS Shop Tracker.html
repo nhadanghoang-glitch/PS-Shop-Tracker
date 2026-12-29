@@ -1670,6 +1670,16 @@
           <label for="rgMonth">Kỳ dữ liệu</label>
           <select id="rgMonth" style="width:auto;min-height:44px;" onchange="loadRegions(this.value)"></select>
         </div>
+        <!-- BƯỚC 18: TÌM NHANH SHOP & VẤN ĐỀ -->
+        <div id="fdBox" style="margin-bottom:12px;">
+          <input type="search" id="fdText" aria-label="Tìm shop" placeholder="Tìm mã shop, tên, tỉnh, PSTL" oninput="fdChanged()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;">
+          <div id="fdChips" style="display:flex;gap:8px;overflow-x:auto;padding:8px 0;"></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;">
+            <select id="fdRegion" aria-label="Lọc theo vùng" onchange="fdChanged()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select>
+            <select id="fdProv" aria-label="Lọc theo tỉnh" onchange="fdChanged()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select>
+            <select id="fdPstl" aria-label="Lọc theo PSTL" onchange="fdChanged()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select>
+          </div>
+        </div>
         <div id="rgModes" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"></div>
         <div id="rgList" aria-live="polite"></div>
       </section>
@@ -1684,7 +1694,22 @@
             <label>Ngày test (không bắt buộc)<input type="date" id="trDate" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></label>
           </div>
         </div>
-        <div id="trList"></div>
+        <div class="card" style="display:grid;gap:8px;margin-bottom:8px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <label>Vùng<select id="trRegion" onchange="filterTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
+            <label>Tỉnh/Thành<select id="trProv" onchange="filterTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
+          </div>
+          <label>Hệ thống<select id="trAcc" onchange="filterTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
+          <label>Mã cửa hàng<span style="display:flex;gap:8px;">
+            <input type="search" id="trSearch" placeholder="Mã shop hoặc tên PS" oninput="filterTraining()" onkeydown="if(event.key==='Enter')filterTraining()" style="flex:1;min-width:0;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;">
+            <button type="button" onclick="filterTraining()" style="min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#85CED1;color:#12343B;font:inherit;font-weight:700;cursor:pointer;">Tìm</button>
+          </span></label>
+          <button type="button" onclick="useMyLocation('tr')" style="min-height:44px;border-radius:12px;border:1px solid #85CED1;background:#FFFFFF;color:#12343B;font:inherit;cursor:pointer;">📍 Shop gần tôi</button>
+          <small id="trGeo" role="status"></small>
+          <label style="display:flex;align-items:center;gap:8px;min-height:44px;"><input type="checkbox" id="trMissing" onchange="filterTraining()"> Chỉ PS chưa có điểm</label>
+          <small id="trCount" aria-live="polite" style="font-weight:600;"></small>
+        </div>
+        <div id="trList" onchange="filterTraining()"></div>
         <div id="trPhotos" class="card"></div>
         <div id="trSaved"></div>
         <div id="trMsg" role="status" style="margin:8px 0;font-weight:600;"></div>
@@ -1699,7 +1724,21 @@
           <div id="evSummary" aria-live="polite"></div>
         </div>
         <div id="evForm" class="card" style="display:grid;gap:10px;">
-          <label>Điểm bán<select id="evShop" onchange="fillEvalTargets()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <label>Vùng<select id="evRegion" onchange="filterEvalShops()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
+            <label>Tỉnh/Thành<select id="evProv" onchange="filterEvalShops()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
+          </div>
+          <label>Hệ thống<select id="evAcc" onchange="filterEvalShops()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
+          <label>Mã cửa hàng<span style="display:flex;gap:8px;">
+            <input type="search" id="evSearch" placeholder="Mã shop hoặc tên" oninput="filterEvalShops()" onkeydown="if(event.key==='Enter')filterEvalShops()" style="flex:1;min-width:0;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;">
+            <button type="button" onclick="filterEvalShops()" style="min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#85CED1;color:#12343B;font:inherit;font-weight:700;cursor:pointer;">Tìm</button>
+          </span></label>
+          <button type="button" onclick="useMyLocation('ev')" style="min-height:44px;border-radius:12px;border:1px solid #85CED1;background:#FFFFFF;color:#12343B;font:inherit;cursor:pointer;">📍 Shop gần tôi</button>
+          <small id="evGeo" role="status"></small>
+          <label style="display:flex;align-items:center;gap:8px;min-height:44px;"><input type="checkbox" id="evLow" onchange="filterEvalShops()"> Chỉ shop SO thấp</label>
+          <small id="evCount" aria-live="polite"></small>
+          <label>Điểm bán<select id="evShop" onchange="fillEvalTargets(); showShopInfo()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
+          <div id="evInfo"></div>
           <label><span id="evTargetLabel">Người được chấm</span><select id="evTarget" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
           <div id="evFields" style="display:grid;gap:10px;"></div>
           <label>Ghi chú<textarea id="evNote" rows="3" maxlength="500" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></textarea></label>
@@ -3171,6 +3210,69 @@
       return { x: (lng - 102) * 38.4, y: (23.6 - lat) * 40 };
     }
 
+    // ===== BẢN ĐỒ NHIỆT SO THẤP: mỗi tỉnh một chấm đỏ, càng nhiều shop Đỏ càng to =====
+    var ovHeat = true;
+    function provCenter(code) {
+      var best = null, size = -1;
+      PROVINCE_SHAPES[code].d.split('M').forEach(function(ring) { // lấy mảng đất lớn nhất, bỏ qua đảo
+        var n = (ring.match(/-?\d+(\.\d+)?/g) || []).map(Number);
+        if (n.length < 4) return;
+        var xs = n.filter(function(_, i) { return i % 2 === 0; }), ys = n.filter(function(_, i) { return i % 2 === 1; });
+        var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+        if ((x1 - x0) * (y1 - y0) > size) { size = (x1 - x0) * (y1 - y0); best = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 }; }
+      });
+      return best;
+    }
+    function drawHeat(d, u) {
+      var map = document.getElementById('ovMap'), by = {}, unknown = 0;
+      var toggle = '<button type="button" id="ovHeatToggle" class="btn-soft" style="min-height:44px;margin-bottom:8px;">' +
+        (ovHeat ? 'Xem từng shop' : 'Xem bản đồ nhiệt') + '</button>';
+      map.insertAdjacentHTML('afterbegin', toggle);
+      document.getElementById('ovHeatToggle').onclick = function() { ovHeat = !ovHeat; renderOverviewMap(); };
+      if (!ovHeat) return;
+      d.items.forEach(function(it) {
+        if (it.so_eval.alert_level !== 'RED' || (ovRegion !== 'ALL' && it.vung !== ovRegion)) return;
+        var c = String(it.ma_tinh || '').trim().toUpperCase();
+        if (!PROVINCE_SHAPES[c]) { unknown++; return; }
+        (by[c] = by[c] || []).push(it);
+      });
+      var codes = Object.keys(by).sort(function(a, b) { return by[b].length - by[a].length; });
+      var max = codes.length ? by[codes[0]].length : 1;
+      map.querySelector('svg').insertAdjacentHTML('beforeend', codes.map(function(c) { // chấm nhỏ vẽ sau để không bị che
+        var p = provCenter(c), n = by[c].length, r = (8 + 16 * Math.sqrt(n / max)) * u;
+        return '<g data-heat="' + c + '" tabindex="0" role="button" aria-label="' + escapeHtml(PROVINCE_NAMES[c] + ': ' + n + ' shop SO thấp') + '" style="cursor:pointer;">' +
+          '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + r + '" fill="#C93C37" fill-opacity="0.82" stroke="#FFFFFF" stroke-width="' + 1.5 * u + '"/>' +
+          '<text x="' + p.x + '" y="' + p.y + '" dy="0.35em" text-anchor="middle" font-weight="700" font-size="' + 10 * u + '" fill="#FFFFFF">' + n + '</text></g>';
+      }).join(''));
+      map.insertAdjacentHTML('beforeend',
+        '<div style="font-size:12px;margin:8px 0;">Chấm càng to = càng nhiều shop SO thấp. Chạm chấm hoặc tên tỉnh để xem shop.' +
+        (unknown ? ' ' + unknown + ' shop Đỏ có mã tỉnh chưa đúng nên chưa hiển thị.' : '') +
+        (codes.length ? '' : ' Không có shop Đỏ trong phạm vi này.') + '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;">' + codes.slice(0, 6).map(function(c) {
+          return '<button type="button" class="btn-soft" data-heat="' + c + '" style="min-height:44px;">' + escapeHtml(PROVINCE_NAMES[c]) + ' · ▲' + by[c].length + '</button>';
+        }).join('') + '</div>');
+      function open(code, limit) {
+        var list = by[code].slice().sort(function(a, b) { return (a.so_eval.achieve_pct || 0) - (b.so_eval.achieve_pct || 0); });
+        var box = document.getElementById('ovPopup');
+        box.innerHTML = '<div style="border:1px solid #85CED1;border-radius:12px;padding:12px;margin-top:8px;background:#FFFFFF;"><strong>' +
+          escapeHtml(PROVINCE_NAMES[code]) + ' • ▲ ' + list.length + ' shop SO thấp</strong>' +
+          list.slice(0, limit).map(function(it) {
+            return '<button type="button" class="btn-soft" data-open="' + escapeHtml(it.shop_id) + '" style="display:flex;justify-content:space-between;gap:8px;width:100%;min-height:44px;margin-top:8px;text-align:left;">' +
+              '<span>' + escapeHtml(it.ten_shop) + '</span><span>' + (it.so_eval.achieve_pct === null ? '—' : it.so_eval.achieve_pct + '%') + '</span></button>';
+          }).join('') +
+          (list.length > limit ? '<button type="button" data-more class="btn-soft" style="width:100%;min-height:44px;margin-top:8px;">Xem thêm (' + (list.length - limit) + ')</button>' : '') + '</div>';
+        box.querySelectorAll('[data-open]').forEach(function(b) { b.onclick = function() { openSoAlertDetailModal(b.dataset.open); }; });
+        var more = box.querySelector('[data-more]');
+        if (more) more.onclick = function() { open(code, limit + 20); };
+        else if (limit > 10) return;
+        if (limit === 10) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+      map.querySelectorAll('[data-heat]').forEach(function(el) {
+        el.onclick = function() { open(el.dataset.heat, 10); };
+        el.onkeydown = function(e) { if (e.key === 'Enter') open(el.dataset.heat, 10); };
+      });
+    }
+
     function renderOverviewMap() {
       var d = alertsCache;
       var card = document.getElementById('ovMapCard');
@@ -3237,14 +3339,15 @@
             '" stroke="#0F6B73" stroke-width="0.7" vector-effect="non-scaling-stroke" style="cursor:pointer;"/>';
         }).join('') +
         (ovRegion === 'ALL' ? island(hs, 'QĐ. Hoàng Sa (VN)') + island(ts, 'QĐ. Trường Sa (VN)') : '') +
-        points.slice().reverse().map(function(p) { // vẽ shop Đỏ sau cùng để nằm trên
+        (ovHeat ? [] : points.slice()).reverse().map(function(p) { // vẽ shop Đỏ sau cùng để nằm trên
           var m = OV_MARK[p.it.so_eval.alert_level] || OV_MARK.GRAY;
           return '<g data-shop="' + escapeHtml(p.it.shop_id) + '" tabindex="0" role="button" aria-label="' + escapeHtml(p.it.ten_shop) + '" style="cursor:pointer;"><circle cx="' + p.x + '" cy="' + p.y + '" r="' + 11 * u + '" fill="#FFFFFF" stroke="' + m[1] + '" stroke-width="' + 1.5 * u + '"/>' +
             '<text x="' + p.x + '" y="' + p.y + '" dy="0.35em" text-anchor="middle" font-size="' + 13 * u + '" fill="' + m[1] + '">' + m[0] + '</text></g>';
         }).join('') + '</svg>' +
-        (missing ? '<div style="font-size:12px;">' + missing + ' shop thiếu hoặc sai tọa độ, chưa hiển thị.</div>' : '');
+        (missing && !ovHeat ? '<div style="font-size:12px;">' + missing + ' shop thiếu hoặc sai tọa độ, chưa hiển thị.</div>' : '');
 
       document.getElementById('ovPopup').innerHTML = '';
+      drawHeat(d, u);
       map.querySelectorAll('[data-prov]').forEach(function(el) {
         el.onclick = function() {
           var code = el.dataset.prov;
@@ -3430,6 +3533,255 @@
       });
     }
 
+    // ===== BƯỚC 18: BỘ LỌC TÌM NHANH =====
+    var fdIssue = 'ALL', fdLimit = 20;
+
+    function fdNorm(v) {
+      return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
+    }
+
+    var FD_ISSUES = [
+      ['ALL', 'Tất cả', function() { return true; }],
+      ['RED', '▲ SO thấp', function(it) { return it.so_eval.alert_level === 'RED'; }],
+      ['ORANGE', '◆ Cần chú ý', function(it) { return it.so_eval.alert_level === 'ORANGE'; }],
+      ['GRAY', '○ Thiếu SO/KH', function(it) { return it.so_eval.alert_level === 'GRAY'; }],
+      ['NOACT', 'Đỏ/Cam chưa có phiếu', function(it) { return (it.so_eval.alert_level === 'RED' || it.so_eval.alert_level === 'ORANGE') && !it.actions.length; }],
+      ['OPEN', 'Phiếu chưa xong', function(it) { return it.actions.some(function(a) { return a.trang_thai !== 'Đã xong'; }); }],
+      ['OVER', 'Quá hạn', function(it) { return it.actions.some(function(a) { return a.is_overdue; }); }]
+    ];
+
+    function fdChanged() {
+      fdLimit = 20;
+      renderRegions();
+    }
+
+    // Điền danh sách chọn, giữ lựa chọn cũ nếu vẫn còn
+    function fdFill(id, allLabel, pairs) {
+      var el = document.getElementById(id);
+      var old = el.value;
+      el.innerHTML = '<option value="">' + allLabel + '</option>' + pairs.sort(function(a, b) { return a[1].localeCompare(b[1], 'vi'); }).map(function(p) {
+        return '<option value="' + escapeHtml(p[0]) + '">' + escapeHtml(p[1]) + '</option>';
+      }).join('');
+      el.value = pairs.some(function(p) { return p[0] === old; }) ? old : '';
+      return el.value;
+    }
+
+    function fdUnique(items, key, label) {
+      var seen = {};
+      items.forEach(function(it) { if (it[key]) seen[it[key]] = String(it[label] || it[key]); });
+      return Object.keys(seen).map(function(k) { return [k, seen[k]]; });
+    }
+
+    // Trả về true khi đang lọc (hiện danh sách shop phẳng thay cho bảng so sánh)
+    function renderFinder(d, list) {
+      var region = fdFill('fdRegion', 'Mọi vùng', d.filters.regions.map(function(r) { return [r, r]; }));
+      var inRegion = d.items.filter(function(it) { return !region || it.vung === region; });
+      var prov = fdFill('fdProv', 'Mọi tỉnh', fdUnique(inRegion, 'ten_tinh', 'ten_tinh'));
+      document.getElementById('fdPstl').classList.toggle('hidden', !d.permissions.canViewPS);
+      var pstl = fdFill('fdPstl', 'Mọi PSTL', d.permissions.canViewPS ? fdUnique(inRegion, 'email_pstl', 'ten_pstl') : []);
+      var text = fdNorm(document.getElementById('fdText').value.trim());
+
+      var base = inRegion.filter(function(it) {
+        return (!prov || it.ten_tinh === prov) && (!pstl || it.email_pstl === pstl) &&
+          (!text || fdNorm([it.shop_id, it.ten_shop, it.ten_tinh, d.permissions.canViewPS ? it.ten_pstl : ''].join(' ')).indexOf(text) >= 0);
+      });
+
+      var chips = document.getElementById('fdChips');
+      var left = chips.scrollLeft;
+      chips.innerHTML = FD_ISSUES.map(function(f) {
+        return '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (fdIssue === f[0]) + '" style="flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #85CED1;font:inherit;color:#12343B;cursor:pointer;background:' + (fdIssue === f[0] ? '#85CED1' : '#FFFFFF') + ';">' + f[1] + ' · ' + base.filter(f[2]).length + '</button>';
+      }).join('');
+      chips.scrollLeft = left;
+      chips.querySelectorAll('[data-f]').forEach(function(b) { b.onclick = function() { fdIssue = b.dataset.f; fdChanged(); }; });
+
+      var active = !!(text || region || prov || pstl || fdIssue !== 'ALL');
+      document.getElementById('rgModes').classList.toggle('hidden', active);
+      if (!active) return false;
+
+      var test = FD_ISSUES.filter(function(f) { return f[0] === fdIssue; })[0][2];
+      var rank = { RED: 0, ORANGE: 1, GRAY: 2, GREEN: 3 };
+      var rows = base.filter(test).sort(function(a, b) {
+        return (rank[a.so_eval.alert_level] - rank[b.so_eval.alert_level]) || ((a.so_eval.achieve_pct || 0) - (b.so_eval.achieve_pct || 0));
+      });
+
+      list.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;"><strong>' + rows.length + ' shop phù hợp</strong>' +
+        '<button type="button" class="btn-soft" data-clear style="min-height:44px;">Xóa lọc</button></div>' +
+        rows.slice(0, fdLimit).map(function(it) {
+          var open = it.actions.filter(function(a) { return a.trang_thai !== 'Đã xong'; }).length;
+          var over = it.actions.filter(function(a) { return a.is_overdue; }).length;
+          return '<button type="button" data-shop="' + escapeHtml(it.shop_id) + '" style="display:block;width:100%;margin-bottom:8px;text-align:left;font:inherit;color:#12343B;background:#FFFFFF;border:1px solid #D9E8EA;border-radius:12px;padding:12px;cursor:pointer;">' +
+            getAlertBadgeHtml(it.so_eval.alert_level) + '<strong style="display:block;margin-top:6px;">' + escapeHtml(it.ten_shop) + '</strong><small style="display:block;color:#47666C;">' +
+            escapeHtml(it.shop_id + ' • ' + it.ten_tinh + (d.permissions.canViewPS && it.ten_pstl ? ' • ' + it.ten_pstl : '')) + '</small><small style="display:block;">' +
+            (it.so_eval.achieve_pct === null ? 'Chưa đủ dữ liệu SO' : it.so_eval.achieve_pct + '% tiến độ') + ' • ' + open + ' phiếu chưa xong' + (over ? ' • ' + over + ' quá hạn' : '') + '</small></button>';
+        }).join('') +
+        (rows.length > fdLimit ? '<button type="button" class="btn-soft" data-more style="width:100%;min-height:44px;">Xem thêm (' + (rows.length - fdLimit) + ')</button>' : '');
+
+      list.querySelector('[data-clear]').onclick = function() {
+        ['fdText', 'fdRegion', 'fdProv', 'fdPstl'].forEach(function(id) { document.getElementById(id).value = ''; });
+        fdIssue = 'ALL';
+        fdChanged();
+      };
+      var more = list.querySelector('[data-more]');
+      if (more) more.onclick = function() { fdLimit += 20; renderRegions(); };
+      list.querySelectorAll('[data-shop]').forEach(function(b) { b.onclick = function() { openSoAlertDetailModal(b.dataset.shop); }; });
+      return true;
+    }
+
+    // ===== BƯỚC 19: VỊ TRÍ, MÃ SHOP, SỬA MÃ TỈNH =====
+    // Đổi mã tỉnh trong Sheet sang mã của bản đồ dựa theo TÊN tỉnh
+    function fixProvinceCodes(res) {
+      function key(name) { return fdNorm(name).replace(/^(tp\.?|thanh pho|tinh)\s+/, '').replace(/[^a-z]/g, ''); }
+      var byName = {};
+      Object.keys(PROVINCE_NAMES).forEach(function(c) { byName[key(PROVINCE_NAMES[c])] = c; });
+      (res.items || []).forEach(function(it) {
+        var code = byName[key(it.ten_tinh)];
+        if (code) it.ma_tinh = code;
+      });
+    }
+
+    var myPos = null;
+
+    function shopById(id) {
+      return alertsCache ? alertsCache.items.filter(function(it) { return it.shop_id === id; })[0] : null;
+    }
+
+    function shopCoords(it) {
+      if (!it) return null;
+      var lat = parseFloat(String(it.lat).replace(',', '.')), lng = parseFloat(String(it.lng).replace(',', '.'));
+      return lat > 7 && lat < 24 && lng > 102 && lng < 118 ? { lat: lat, lng: lng } : null;
+    }
+
+    function distanceKm(shopId) {
+      var c = shopCoords(shopById(shopId));
+      if (!myPos || !c) return Infinity;
+      var rad = Math.PI / 180;
+      var x = (c.lng - myPos.lng) * rad * Math.cos((c.lat + myPos.lat) * rad / 2);
+      var y = (c.lat - myPos.lat) * rad;
+      return Math.sqrt(x * x + y * y) * 6371;
+    }
+
+    function distanceText(km) {
+      return km === Infinity ? '' : km < 1 ? Math.round(km * 1000) + ' m' : (Math.round(km * 10) / 10) + ' km';
+    }
+
+    function useMyLocation(view) {
+      var msg = document.getElementById(view + 'Geo');
+      var fail = 'Không lấy được vị trí. Hãy cho phép quyền vị trí (nên mở bằng link Netlify), hoặc nhập mã shop.';
+      if (!navigator.geolocation) { msg.textContent = fail; return; }
+      msg.textContent = 'Đang lấy vị trí...';
+      navigator.geolocation.getCurrentPosition(function(p) {
+        myPos = { lat: p.coords.latitude, lng: p.coords.longitude };
+        msg.textContent = 'Đã xếp theo khoảng cách (sai số khoảng ' + Math.round(p.coords.accuracy) + ' m).';
+        if (view === 'tr') filterTraining();
+        else {
+          filterEvalShops();
+          var select = document.getElementById('evShop');
+          if (select.options.length && select.selectedIndex !== 0) {
+            // chỉ tự đổi shop khi phiếu chưa nhập gì, tránh mất dữ liệu
+            var typed = Array.prototype.some.call(document.querySelectorAll('#evFields [data-score]'), function(i) { return i.value; });
+            if (!typed) { select.selectedIndex = 0; fillEvalTargets(); showShopInfo(); }
+          }
+        }
+      }, function() { msg.textContent = fail; }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+    }
+
+    function showShopInfo() {
+      var box = document.getElementById('evInfo');
+      var it = shopById(document.getElementById('evShop').value);
+      if (!it) { box.innerHTML = ''; return; }
+      var c = shopCoords(it), km = distanceKm(it.shop_id);
+      var query = c ? c.lat + ',' + c.lng : it.ten_shop + ' ' + (it.dia_chi || '');
+      box.innerHTML = '<div style="border:1px solid #85CED1;border-radius:12px;padding:12px;background:#F5FAFA;"><strong>' + escapeHtml(it.shop_id + ' • ' + it.ten_shop) + '</strong>' +
+        '<div style="font-size:13px;margin:4px 0;">' + escapeHtml(it.dia_chi || '') + (km === Infinity ? '' : ' • cách bạn ' + distanceText(km)) + '</div>' +
+        getAlertBadgeHtml(it.so_eval.alert_level) +
+        ' <a target="_blank" rel="noopener" style="display:inline-block;min-height:44px;line-height:44px;margin-left:8px;" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query) + '">Mở Maps</a></div>';
+    }
+
+    // ===== BƯỚC 20: KHUNG LỌC SHOP (Vùng, Tỉnh, Hệ thống, Mã cửa hàng) =====
+    // Hệ thống được suy từ TÊN shop vì tab Shops chưa có cột riêng
+    var ACCOUNTS = [['DMX', /dien may xanh|\bdmx\b|the gioi di dong/], ['Chợ Lớn', /cho lon/], ['Nguyễn Kim', /nguyen kim/],
+      ['MediaMart', /media ?mart/], ['Pico', /\bpico\b/], ['HC', /\bhc\b/], ['FPT Shop', /\bfpt\b/], ['CellphoneS', /cellphone/]];
+
+    function accountOf(it) {
+      var name = fdNorm(it.ten_shop);
+      var hit = ACCOUNTS.filter(function(a) { return a[1].test(name); })[0];
+      return hit ? hit[0] : 'Khác';
+    }
+
+    // Trả về { active: đã chọn điều kiện chưa, ids: các shop khớp Vùng/Tỉnh/Hệ thống }
+    function pickShops(prefix) {
+      var items = alertsCache ? alertsCache.items : [];
+      var pairs = function(list) { var seen = {}; list.forEach(function(v) { if (v) seen[v] = true; }); return Object.keys(seen).map(function(v) { return [v, v]; }); };
+      var region = fdFill(prefix + 'Region', 'Tất cả vùng', pairs(items.map(function(it) { return it.vung; })));
+      var inRegion = items.filter(function(it) { return !region || it.vung === region; });
+      var prov = fdFill(prefix + 'Prov', 'Tất cả tỉnh', pairs(inRegion.map(function(it) { return it.ten_tinh; })));
+      var inProv = inRegion.filter(function(it) { return !prov || it.ten_tinh === prov; });
+      var acc = fdFill(prefix + 'Acc', 'Tất cả hệ thống', pairs(inProv.map(accountOf)));
+      var byId = {};
+      inProv.forEach(function(it) { if (!acc || accountOf(it) === acc) byId[it.shop_id] = it; });
+      return { active: !!(region || prov || acc), byId: byId };
+    }
+
+    // Đào tạo: chỉ hiện PS sau khi lọc; ẩn/hiện dòng nên điểm đang nhập không bị mất
+    function filterTraining() {
+      var picked = pickShops('tr');
+      var text = fdNorm(document.getElementById('trSearch').value.trim());
+      var missing = document.getElementById('trMissing').checked;
+      var list = document.getElementById('trList');
+      var rows = Array.prototype.slice.call(list.querySelectorAll('[data-ps]'));
+      if (myPos) {
+        rows.sort(function(a, b) { var x = distanceKm(a.dataset.shopId || shopOfRow(a)), y = distanceKm(b.dataset.shopId || shopOfRow(b)); return x === y ? 0 : x < y ? -1 : 1; });
+        rows.forEach(function(r) { list.appendChild(r); });
+      }
+      var active = picked.active || !!text || !!myPos;
+      var matched = 0, shown = 0, pending = 0;
+      rows.forEach(function(row) {
+        var shopId = shopOfRow(row);
+        var it = picked.byId[shopId];
+        var ok = active && (!picked.active || !!it) &&
+          (!text || fdNorm(row.querySelector('span').textContent + ' ' + (shopById(shopId) || {}).ten_shop).indexOf(text) >= 0) &&
+          (!missing || row.dataset.old === '');
+        if (ok) matched++;
+        ok = ok && shown < 30;
+        if (ok) shown++;
+        row.style.display = ok ? 'flex' : 'none';
+        var score = row.querySelector('input').value.trim();
+        if (score !== '' && score !== row.dataset.old) pending++;
+      });
+      document.getElementById('trCount').textContent = !rows.length ? '' :
+        (!active ? 'Chọn bộ lọc hoặc nhập mã shop để hiện PS.' : matched > shown ? 'Hiện ' + shown + '/' + matched + ' PS, hãy lọc thêm.' : matched + ' PS phù hợp.') +
+        (pending ? ' Có ' + pending + ' điểm chưa lưu.' : '');
+    }
+
+    function shopOfRow(row) {
+      return (row.querySelector('small').textContent.split('•')[1] || '').trim();
+    }
+
+    // Chấm điểm: thu hẹp danh sách shop; chỉ làm mới phiếu khi shop đang chọn thay đổi
+    function filterEvalShops() {
+      if (!evalData) return;
+      var picked = pickShops('ev');
+      var text = fdNorm(document.getElementById('evSearch').value.trim());
+      var low = document.getElementById('evLow').checked;
+      var active = picked.active || !!text || low || !!myPos;
+      var shops = !active ? [] : evalData.shops.filter(function(s) {
+        var it = picked.byId[s.shop_id];
+        return (!picked.active || !!it) && (!text || fdNorm(s.shop_id + ' ' + s.ten_shop).indexOf(text) >= 0) &&
+          (!low || ((shopById(s.shop_id) || {}).so_eval || {}).alert_level === 'RED');
+      });
+      if (myPos) shops.sort(function(a, b) { var x = distanceKm(a.shop_id), y = distanceKm(b.shop_id); return x === y ? 0 : x < y ? -1 : 1; });
+      var select = document.getElementById('evShop');
+      var old = select.value;
+      select.innerHTML = shops.slice(0, 50).map(function(s) {
+        var km = distanceText(distanceKm(s.shop_id));
+        return '<option value="' + escapeHtml(s.shop_id) + '">' + escapeHtml(s.shop_id + ' • ' + s.ten_shop + (km ? ' • ' + km : '')) + '</option>';
+      }).join('') || '<option value="">' + (active ? 'Không tìm thấy shop' : 'Lọc hoặc nhập mã shop trước') + '</option>';
+      if (shops.slice(0, 50).some(function(s) { return s.shop_id === old; })) select.value = old;
+      document.getElementById('evCount').textContent = !active ? '' : shops.length + ' shop phù hợp' + (shops.length > 50 ? ', đang hiện 50, hãy lọc thêm.' : '.');
+      if (select.value !== old || !shops.length) fillEvalTargets();
+      showShopInfo();
+    }
+
     function renderRegions() {
       var d = alertsCache;
       if (!d || !currentProfile) return;
@@ -3438,6 +3790,7 @@
       }).join('');
 
       var list = document.getElementById('rgList');
+      if (renderFinder(d, list)) return;
       // Giữ nguyên các mục đang mở khi dữ liệu được tải lại
       var opened = {};
       list.querySelectorAll('details[open]').forEach(function(el) { opened[el.dataset.key] = true; });
@@ -3525,6 +3878,7 @@
           '<input inputmode="decimal" aria-label="Điểm của ' + escapeHtml(p.ho_ten) + '" placeholder="0–100" value="' + (old ? old.diem : '') + '" style="' + box + 'width:90px;">' +
           '<input aria-label="Ghi chú cho ' + escapeHtml(p.ho_ten) + '" placeholder="Ghi chú" maxlength="300" value="' + escapeHtml(old ? old.ghi_chu : '') + '" style="' + box + 'flex:1;min-width:150px;"></div>';
       }).join('') || 'Không có PS trong phạm vi của bạn.';
+      filterTraining();
     }
 
     async function saveTraining() {
@@ -3688,7 +4042,10 @@
         document.getElementById('evShop').innerHTML = res.shops.map(function(s) {
           return '<option value="' + escapeHtml(s.shop_id) + '">' + escapeHtml(s.ten_shop) + '</option>';
         }).join('');
+        ['evSearch', 'evRegion', 'evProv', 'evAcc'].forEach(function(id) { document.getElementById(id).value = ''; });
+        document.getElementById('evLow').checked = false;
         fillEvalTargets();
+        filterEvalShops();
       } catch (err) {
         msg.textContent = err.message;
       }
@@ -3951,6 +4308,7 @@
         }
 
         var isFirstLoadForRole = !alertsCache;
+        fixProvinceCodes(res);
         alertsCache = res;
         currentAlertsMonth = res.activeMonth;
         setupSoAlertsScreen(res, isFirstLoadForRole);
@@ -6596,7 +6954,16 @@
       }
     }
 
+    function resetFinder() {
+      ['fdText', 'fdRegion', 'fdProv', 'fdPstl', 'trSearch'].forEach(function(id) { document.getElementById(id).value = ''; });
+      document.getElementById('trMissing').checked = false;
+      fdIssue = 'ALL';
+      myPos = null;
+      ['trRegion', 'trProv', 'trAcc'].forEach(function(id) { document.getElementById(id).value = ''; });
+    }
+
     async function handleLogout() {
+      resetFinder();
       var token = localStorage.getItem(SESSION_STORAGE_KEY);
       localStorage.removeItem(SESSION_STORAGE_KEY);
       currentProfile = null;
