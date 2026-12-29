@@ -1,0 +1,150 @@
+name: Build PS Shop Tracker APK (Rust)
+
+on:
+workflow_dispatch:
+inputs:
+build_type:
+description: 'Loại bản build APK (chọn debug để cài trực tiếp lên điện thoại)'
+required: true
+default: 'debug'
+type: choice
+options:
+- debug
+- release
+
+permissions:
+contents: read
+
+jobs:
+build-android-apk:
+name: Build APK (Rust)
+runs-on: ubuntu-22.04
+
+steps:
+  - name: 1. Tải mã nguồn từ GitHub
+    uses: actions/checkout@v4
+
+  - name: 2. Cài thư viện hệ thống Linux & xử lý ảnh cho Tauri v2
+    run: |
+      sudo apt-get update
+      sudo apt-get install -y \
+        libwebkit2gtk-4.1-dev \
+        build-essential \
+        curl \
+        wget \
+        file \
+        libxdo-dev \
+        libssl-dev \
+        libayatana-appindicator3-dev \
+        librsvg2-dev \
+        python3-pil
+
+  - name: 3. Cài đặt Rust toolchain & target Android
+    uses: dtolnay/rust-toolchain@stable
+    with:
+      targets: aarch64-linux-android,armv7-linux-androideabi
+
+  - name: 4. Cài đặt Java 17 (bắt buộc cho Android Gradle)
+    uses: actions/setup-java@v4
+    with:
+      distribution: temurin
+      java-version: '17'
+
+  - name: 5. Cài đặt Android SDK & NDK
+    uses: android-actions/setup-android@v3
+    with:
+      api-level: '34'
+      ndk-version: '26.3.11579264'
+      build-tools: '34.0.0'
+
+  - name: 6. Cache thư viện Cargo
+    uses: Swatinem/rust-cache@v2
+    with:
+      workspaces: 'src-tauri -> target'
+
+  - name: 7. Chuẩn bị nguồn HTML tĩnh (PS Shop Tracker.html)
+    run: |
+      rm -rf dist-web
+      mkdir -p dist-web
+      if [ -f "PS Shop Tracker.html" ]; then
+        cp -v "PS Shop Tracker.html" dist-web/index.html
+      elif [ -f "PS Shop Tracker.htm" ]; then
+        cp -v "PS Shop Tracker.htm" dist-web/index.html
+      elif [ -f "index.html" ]; then
+        cp -v "index.html" dist-web/index.html
+      elif [ -f "index (2).html" ]; then
+        cp -v "index (2).html" dist-web/index.html
+      else
+        echo "Không tìm thấy file PS Shop Tracker.html ở thư mục gốc của repo!"
+        exit 1
+      fi
+
+  - name: 8. Tải Logo từ Google Drive & chuẩn hóa kích thước 300x300
+    run: |
+      mkdir -p src-tauri/icons
+      DRIVE_ID="1uqfp9SCU5esRsvPtEZWHgBJsmeNad_I3"
+      curl -L "https://drive.google.com/uc?export=download&id=\${DRIVE_ID}" -o /tmp/raw_logo || true
+
+      python3 - << 'EOF'
+      from PIL import Image, ImageDraw
+      import os
+
+      out_300 = "dist-web/logo-300x300.png"
+      out_tauri = "src-tauri/icons/app-logo.png"
+      loaded = False
+
+      if os.path.exists("/tmp/raw_logo"):
+          try:
+              im = Image.open("/tmp/raw_logo").convert("RGBA")
+              # Căn giữa ảnh gốc lên khung vuông trong suốt để không bị méo tỷ lệ
+              side = max(im.width, im.height)
+              square = Image.new("RGBA", (side, side), (255, 255, 255, 0))
+              square.paste(im, ((side - im.width) // 2, (side - im.height) // 2), im)
+              square.resize((300, 300), Image.Resampling.LANCZOS).save(out_300, "PNG")
+              # Tauri CLI yêu cầu nguồn vuông chuẩn (1024x1024 từ bản 300x300) để sinh đủ bộ icon Android
+              square.resize((300, 300), Image.Resampling.LANCZOS).resize((1024, 1024), Image.Resampling.LANCZOS).save(out_tauri, "PNG")
+              loaded = True
+              print("Đã tải và chuẩn hóa logo Google Drive về 300x300 thành công!")
+          except Exception as e:
+              print("Không đọc được file ảnh từ Drive (có thể chưa bật chia sẻ công khai), dùng logo dự phòng PS:", e)
+
+      if not loaded:
+          fallback = Image.new("RGBA", (300, 300), (15, 107, 115, 255))
+          d = ImageDraw.Draw(fallback)
+          d.rounded_rectangle([20, 20, 280, 280], radius=48, outline=(133, 206, 209, 255), width=12)
+          fallback.save(out_300, "PNG")
+          fallback.resize((1024, 1024), Image.Resampling.LANCZOS).save(out_tauri, "PNG")
+      EOF
+
+  - name: 9. Cài đặt Tauri CLI
+    run: cargo install tauri-cli --version "^2.0.0" --locked
+
+  - name: 10. Sinh bộ Icon ứng dụng & Khởi tạo Android Project
+    env:
+      ANDROID_HOME: \${{ env.ANDROID_SDK_ROOT }}
+      NDK_HOME: \${{ env.ANDROID_NDK_ROOT }}
+    run: |
+      cargo tauri icon src-tauri/icons/app-logo.png
+      if [ ! -d "src-tauri/gen/android" ]; then
+        cargo tauri android init --ci --skip-dev-server
+      fi
+      cargo tauri icon src-tauri/icons/app-logo.png
+
+  - name: 11. Build APK bằng Tauri Mobile (Rust)
+    env:
+      ANDROID_HOME: \${{ env.ANDROID_SDK_ROOT }}
+      NDK_HOME: \${{ env.ANDROID_NDK_ROOT }}
+    run: |
+      BUILD_TYPE="\${{ inputs.build_type || 'debug' }}"
+      if [ "\$BUILD_TYPE" = "release" ]; then
+        cargo tauri android build --apk true --target aarch64
+      else
+        cargo tauri android build --debug --apk true --target aarch64
+      fi
+
+  - name: 12. Tải file APK lên Artifacts
+    uses: actions/upload-artifact@v4
+    with:
+      name: PS-Shop-Tracker-APK
+      path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+      if-no-files-found: error
