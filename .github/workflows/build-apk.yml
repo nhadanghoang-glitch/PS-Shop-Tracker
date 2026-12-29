@@ -1,5 +1,4 @@
 name: Build PS Shop Tracker APK (Rust)
-
 on:
   push:
     branches:
