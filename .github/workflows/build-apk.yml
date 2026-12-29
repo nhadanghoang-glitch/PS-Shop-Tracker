@@ -1,5 +1,4 @@
 name: Build PS Shop Tracker APK (Rust)
-
 on:
 push:
 branches:
@@ -11,12 +10,12 @@ paths:
 workflow_dispatch:
 inputs:
 app_version:
-description: 'Số phiên bản (VD: 1.0.2 - Để trống sẽ tự động tăng theo lần chạy)'
+description: 'So phien ban (VD: 1.0.2 - De trong se tu dong tang)'
 required: false
 default: ''
 type: string
 build_type:
-description: 'Chế độ đóng gói (release = tối ưu nhẹ máy, debug = kiểm thử)'
+description: 'Che do dong goi APK'
 required: true
 default: 'release'
 type: choice
@@ -24,7 +23,7 @@ options:
 - release
 - debug
 publish_release:
-description: 'Tạo trang Tải APK trực tiếp tại mục Releases cho điện thoại'
+description: 'Phat hanh trang tai APK truc tiep tai muc Releases'
 required: false
 default: true
 type: boolean
@@ -38,10 +37,10 @@ name: Build & Sign APK (Rust)
 runs-on: ubuntu-22.04
 
 steps:
-  - name: 1. Tải mã nguồn từ kho GitHub
+  - name: 1. Checkout repository
     uses: actions/checkout@v4
 
-  - name: 2. Khởi tạo khung Rust Tauri & Tăng số phiên bản APK
+  - name: 2. Khoi tao khung Rust Tauri & Cap nhat phien ban APK
     env:
       INPUT_VERSION: \${{ inputs.app_version }}
       RUN_NUM: \${{ github.run_number }}
@@ -63,51 +62,55 @@ steps:
           f.write(f"FINAL_APP_VERSION={app_ver}\n")
           f.write(f"FINAL_VERSION_CODE={run_num}\n")
 
-      print(f"Phiên bản APK: v{app_ver} (Android versionCode: {run_num})")
+      print(f"Building APK v{app_ver} (versionCode: {run_num})")
 
       pathlib.Path("src-tauri/src").mkdir(parents=True, exist_ok=True)
       pathlib.Path("src-tauri/capabilities").mkdir(parents=True, exist_ok=True)
       pathlib.Path("src-tauri/icons").mkdir(parents=True, exist_ok=True)
 
-      cargo_toml = f"""[package]
-      name = "ps-shop-tracker"
-      version = "{app_ver}"
-      edition = "2021"
+      cargo_lines = [
+          '[package]',
+          'name = "ps-shop-tracker"',
+          f'version = "{app_ver}"',
+          'edition = "2021"',
+          '',
+          '[build-dependencies]',
+          'tauri-build = { version = "2", features = [] }',
+          '',
+          '[dependencies]',
+          'tauri = { version = "2", features = [] }',
+          'serde = { version = "1", features = ["derive"] }',
+          'serde_json = "1"',
+          '',
+          '[lib]',
+          'name = "ps_shop_tracker_lib"',
+          'crate-type = ["staticlib", "cdylib", "rlib"]',
+          ''
+      ]
+      pathlib.Path("src-tauri/Cargo.toml").write_text("\n".join(cargo_lines), encoding="utf-8")
 
-      [build-dependencies]
-      tauri-build = {{ version = "2", features = [] }}
+      pathlib.Path("src-tauri/build.rs").write_text(
+          "fn main() {\n    tauri_build::build()\n}\n",
+          encoding="utf-8"
+      )
 
-      [dependencies]
-      tauri = {{ version = "2", features = [] }}
-      serde = {{ version = "1", features = ["derive"] }}
-      serde_json = "1"
-
-      [lib]
-      name = "ps_shop_tracker_lib"
-      crate-type = ["staticlib", "cdylib", "rlib"]
-      """
-      cargo_clean = "\n".join(line[10:] if line.startswith("          ") else line for line in cargo_toml.splitlines()) + "\n"
-      pathlib.Path("src-tauri/Cargo.toml").write_text(cargo_clean, encoding="utf-8")
-
-      pathlib.Path("src-tauri/build.rs").write_text("fn main() {\n    tauri_build::build()\n}\n", encoding="utf-8")
-
-      lib_rs = (
+      pathlib.Path("src-tauri/src/lib.rs").write_text(
           "#[cfg_attr(mobile, tauri::mobile_entry_point)]\n"
           "pub fn run() {\n"
           "    tauri::Builder::default()\n"
           "        .run(tauri::generate_context!())\n"
           "        .expect(\"error while running PS Shop Tracker\");\n"
-          "}\n"
+          "}\n",
+          encoding="utf-8"
       )
-      pathlib.Path("src-tauri/src/lib.rs").write_text(lib_rs, encoding="utf-8")
 
-      main_rs = (
+      pathlib.Path("src-tauri/src/main.rs").write_text(
           "#![cfg_attr(not(debug_assertions), windows_subsystem = \"windows\")]\n\n"
           "fn main() {\n"
           "    ps_shop_tracker_lib::run();\n"
-          "}\n"
+          "}\n",
+          encoding="utf-8"
       )
-      pathlib.Path("src-tauri/src/main.rs").write_text(main_rs, encoding="utf-8")
 
       tauri_conf = {
           "\$schema": "https://schema.tauri.app/config/2",
@@ -163,7 +166,7 @@ steps:
       )
       PY
 
-  - name: 3. Cài thư viện hệ thống Linux & xử lý ảnh
+  - name: 3. Cai thu vien he thong Linux & xu ly anh
     run: |
       sudo apt-get update
       sudo apt-get install -y \
@@ -178,31 +181,36 @@ steps:
         librsvg2-dev \
         python3-pil
 
-  - name: 4. Cài đặt Rust & Target Android
-    uses: dtolnay/rust-toolchain@stable
-    with:
-      targets: aarch64-linux-android,armv7-linux-androideabi
-
-  - name: 5. Cài đặt Java 17
+  - name: 4. Cai dat Java 17
     uses: actions/setup-java@v4
     with:
       distribution: temurin
       java-version: '17'
 
-  - name: 6. Cài đặt Android SDK & NDK
+  - name: 5. Cai dat Android SDK & NDK r26d
     uses: android-actions/setup-android@v3
-    with:
-      api-level: '34'
-      ndk-version: '26.3.11579264'
-      build-tools: '34.0.0'
 
-  - name: 7. Giữ cố định chữ ký APK để điện thoại cài đè bản cập nhật mới
+  - name: 6. Cau hinh Android NDK & SDK Platform 34
+    run: |
+      yes | sdkmanager --licenses > /dev/null || true
+      sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;26.3.11579264"
+      NDK_DIR="\$ANDROID_HOME/ndk/26.3.11579264"
+      echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+      echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+      echo "NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
+
+  - name: 7. Cai dat Rust & Android Targets
+    uses: dtolnay/rust-toolchain@stable
+    with:
+      targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+
+  - name: 8. Giu co dinh chu ky APK de dien thoai cai de ban cap nhat
     uses: actions/cache@v4
     with:
       path: ~/.android/debug.keystore
       key: ps-shop-tracker-signing-keystore-v1
 
-  - name: 8. Khởi tạo chữ ký số nếu chạy lần đầu
+  - name: 9. Tao chu ky APK neu chay lan dau
     run: |
       mkdir -p ~/.android
       if [ ! -f ~/.android/debug.keystore ]; then
@@ -217,12 +225,12 @@ steps:
           -dname "CN=PS Shop Tracker,O=PSSales,C=VN"
       fi
 
-  - name: 9. Lưu đệm Cargo tăng tốc các lần cập nhật sau
+  - name: 10. Luu dem Cargo tang toc bien dich
     uses: Swatinem/rust-cache@v2
     with:
       workspaces: 'src-tauri -> target'
 
-  - name: 10. Chuẩn bị file HTML (PS Shop Tracker.html)
+  - name: 11. Chuan bi file HTML (PS Shop Tracker.html)
     run: |
       rm -rf dist-web
       mkdir -p dist-web
@@ -235,11 +243,11 @@ steps:
       elif [ -f "index (2).html" ]; then
         cp -v "index (2).html" dist-web/index.html
       else
-        echo "Không tìm thấy file PS Shop Tracker.html ở thư mục gốc của kho GitHub!"
+        echo "Khong tim thay file PS Shop Tracker.html o thu muc goc cua repo!"
         exit 1
       fi
 
-  - name: 11. Tải Logo từ Google Drive & chuẩn hóa kích thước 300x300
+  - name: 12. Tai Logo Google Drive & chuan hoa 300x300
     run: |
       DRIVE_ID="1uqfp9SCU5esRsvPtEZWHgBJsmeNad_I3"
       curl -L "https://drive.google.com/uc?export=download&id=\${DRIVE_ID}" -o /tmp/raw_logo || true
@@ -261,9 +269,9 @@ steps:
               img_300.save(out_300, "PNG")
               img_300.resize((1024, 1024), Image.Resampling.LANCZOS).save(out_tauri, "PNG")
               loaded = True
-              print("Đã chuẩn hóa logo Google Drive về 300x300 thành công!")
+              print("Logo 300x300 ready!")
           except Exception as e:
-              print("Dùng logo dự phòng PS:", e)
+              print("Fallback logo:", e)
 
       if not loaded:
           fb = Image.new("RGBA", (300, 300), (15, 107, 115, 255))
@@ -273,43 +281,37 @@ steps:
           fb.resize((1024, 1024), Image.Resampling.LANCZOS).save(out_tauri, "PNG")
       PY
 
-  - name: 12. Cài đặt Tauri CLI v2
+  - name: 13. Cai dat Tauri CLI v2
     run: cargo install tauri-cli --version "^2.0.0" --locked
 
-  - name: 13. Sinh bộ Icon & Khởi tạo dự án Android
-    env:
-      ANDROID_HOME: \${{ env.ANDROID_SDK_ROOT }}
-      NDK_HOME: \${{ env.ANDROID_NDK_ROOT }}
+  - name: 14. Sinh Icon & Khoi tao du an Android
     run: |
       cargo tauri icon src-tauri/icons/app-logo.png
       if [ ! -d "src-tauri/gen/android" ]; then
-        cargo tauri android init --ci --skip-dev-server
+        cargo tauri android init --ci
       fi
       cargo tauri icon src-tauri/icons/app-logo.png
 
-  - name: 14. Biên dịch APK bằng Rust & Ký số chuẩn Android
-    env:
-      ANDROID_HOME: \${{ env.ANDROID_SDK_ROOT }}
-      NDK_HOME: \${{ env.ANDROID_NDK_ROOT }}
+  - name: 15. Bien dich APK bang Rust & Ky so Android
     run: |
       BUILD_MODE="\${{ inputs.build_type || 'release' }}"
       if [ "\$BUILD_MODE" = "debug" ]; then
-        cargo tauri android build --debug --apk true --target aarch64
+        cargo tauri android build --debug --apk --target aarch64
       else
-        cargo tauri android build --apk true --target aarch64
+        cargo tauri android build --apk --target aarch64
       fi
 
       mkdir -p release-out
       RAW_APK=\$(find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" | head -n 1)
       if [ -z "\$RAW_APK" ]; then
-        echo "Không tìm thấy tệp APK đầu ra!"
+        echo "Khong tim thay file APK sau khi build!"
         exit 1
       fi
 
       FINAL_APK="release-out/PS-Shop-Tracker-v\${FINAL_APP_VERSION}.apk"
       if echo "\$RAW_APK" | grep -q "unsigned"; then
-        ZIPALIGN=$(find "$ANDROID_SDK_ROOT/build-tools" -name zipalign | head -n 1)
-        APKSIGNER=$(find "$ANDROID_SDK_ROOT/build-tools" -name apksigner | head -n 1)
+        ZIPALIGN="\$ANDROID_HOME/build-tools/34.0.0/zipalign"
+        APKSIGNER="\$ANDROID_HOME/build-tools/34.0.0/apksigner"
         "$ZIPALIGN" -v -p 4 "$RAW_APK" /tmp/aligned.apk
         "\$APKSIGNER" sign \
           --ks ~/.android/debug.keystore \
@@ -321,23 +323,23 @@ steps:
       else
         cp -v "$RAW_APK" "$FINAL_APK"
       fi
-      echo "Đã đóng gói thành công: \$FINAL_APK"
+      echo "APK san sang: \$FINAL_APK"
 
-  - name: 15. Lưu APK vào Artifacts
+  - name: 16. Luu APK vao Artifacts
     uses: actions/upload-artifact@v4
     with:
       name: PS-Shop-Tracker-v\${{ env.FINAL_APP_VERSION }}
       path: release-out/*.apk
       if-no-files-found: error
 
-  - name: 16. Phát hành phiên bản mới lên mục Releases (Tải trực tiếp trên điện thoại)
+  - name: 17. Phat hanh phien ban moi len Releases
     if: \${{ inputs.publish_release != false }}
     uses: softprops/action-gh-release@v2
     with:
       tag_name: v${{ env.FINAL_APP_VERSION }}-b${{ env.FINAL_VERSION_CODE }}
       name: PS Shop Tracker v${{ env.FINAL_APP_VERSION }} (Build #${{ env.FINAL_VERSION_CODE }})
       body: |
-        ### Bản cài đặt Android: PS Shop Tracker v\${{ env.FINAL_APP_VERSION }}
-        - **Mã phiên bản nội bộ (`versionCode`):** `${{ env.FINAL_VERSION_CODE }}` (Hỗ trợ cài đè nâng cấp trực tiếp trên điện thoại, giữ nguyên phiên đăng nhập 14 ngày).
-        - **Cách cài đặt / cập nhật:** Bấm trực tiếp vào tệp **`PS-Shop-Tracker-v${{ env.FINAL_APP_VERSION }}.apk`** ở mục **Assets** bên dưới để tải thẳng về điện thoại Android.
+        ### Ban cai dat Android: PS Shop Tracker v\${{ env.FINAL_APP_VERSION }}
+        - **versionCode:** `${{ env.FINAL_VERSION_CODE }}` (Ho tro cai de cap nhat truc tiep tren dien thoai, giu nguyen dang nhap 14 ngay).
+        - Bam vao file **`.apk`** ben duoi muc **Assets** de tai thang ve dien thoai Android.
       files: release-out/*.apk
