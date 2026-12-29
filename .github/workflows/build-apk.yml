@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - name: 1. Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: 2. Khoi tao khung Rust Tauri & Cap nhat phien ban APK
         env:
@@ -127,13 +127,13 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev python3-pil
 
       - name: 4. Cai dat Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
       - name: 5. Cai dat Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: 6. Cau hinh Android NDK & SDK Platform 34
         run: |
@@ -150,7 +150,7 @@ jobs:
           targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
 
       - name: 8. Giu co dinh chu ky APK de dien thoai cai de ban cap nhat
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: /home/runner/.android/debug.keystore
           key: ps-shop-tracker-signing-keystore-v1
@@ -255,7 +255,7 @@ jobs:
           PY
 
       - name: 16. Luu APK vao Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: PS-Shop-Tracker-v${{ env.FINAL_APP_VERSION }}
           path: release-out/PS-Shop-Tracker-v${{ env.FINAL_APP_VERSION }}.apk
@@ -263,7 +263,7 @@ jobs:
 
       - name: 17. Phat hanh phien ban moi len Releases
         if: ${{ github.event_name == 'push' || inputs.publish_release }}
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ env.FINAL_APP_VERSION }}-b${{ env.FINAL_VERSION_CODE }}
           name: "PS Shop Tracker v${{ env.FINAL_APP_VERSION }} (Build #${{ env.FINAL_VERSION_CODE }})"
