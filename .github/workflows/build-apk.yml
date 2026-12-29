@@ -2,30 +2,13 @@ name: Build PS Shop Tracker APK (Rust)
 
 on:
   push:
-    branches: [main]
-    paths:
-      - "PS Shop Tracker.html"
-      - "PS Shop Tracker.htm"
-      - "index.html"
-      - "index (2).html"
+    branches: [main, master]
   workflow_dispatch:
     inputs:
       app_version:
-        description: "So phien ban (VD: 0.0.5 - De trong se tu dong tang)"
+        description: "So phien ban (de trong se tu tang: 0.0.1, 0.0.2...)"
         required: false
         default: ""
-        type: string
-      build_type:
-        description: "Che do dong goi APK"
-        required: true
-        default: release
-        type: choice
-        options: [release, debug]
-      publish_release:
-        description: "Phat hanh trang tai APK truc tiep tai muc Releases"
-        required: false
-        default: true
-        type: boolean
 
 permissions:
   contents: write
@@ -36,236 +19,329 @@ concurrency:
 
 jobs:
   build-android-apk:
-    name: Build & Sign APK (Rust)
-    runs-on: ubuntu-22.04
+    name: Bien dich APK PS Shop Tracker
+    runs-on: ubuntu-latest
     steps:
-      - name: 1. Checkout repository
-        uses: actions/checkout@v7
+      - name: 1. Tai ma nguon
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: 2. Khoi tao khung Rust Tauri & Cap nhat phien ban APK
-        env:
-          INPUT_VERSION: ${{ inputs.app_version }}
-          RUN_NUM: ${{ github.run_number }}
-        run: |
-          python3 - <<'PY'
-          import json, os, pathlib, re, subprocess
-
-          run_num = int(os.environ.get("RUN_NUM", "1"))
-          raw = os.environ.get("INPUT_VERSION", "").strip()
-          parts = raw.split(".")
-          is_semver = len(parts) == 3 and all(p.isdigit() for p in parts)
-          if is_semver:
-              ver = raw
-          else:
-              # Lay so lon nhat da phat hanh (tag v0.0.N) roi cong 1
-              tags = subprocess.run(["git", "ls-remote", "--tags", "origin"],
-                                    capture_output=True, text=True, check=True).stdout
-              nums = [int(n) for n in re.findall(r"refs/tags/v0\.0\.(\d+)", tags)]
-              ver = f"0.0.{max(nums, default=0) + 1}"
-
-          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as f:
-              f.write(f"FINAL_APP_VERSION={ver}\nFINAL_VERSION_CODE={run_num}\n")
-          print("Building APK v" + ver)
-
-          for d in ("src", "capabilities", "icons"):
-              pathlib.Path("src-tauri", d).mkdir(parents=True, exist_ok=True)
-
-          def write(path, text):
-              pathlib.Path(path).write_text(text + "\n", encoding="utf-8")
-
-          cargo = [
-              '[package]',
-              'name = "ps-shop-tracker"',
-              f'version = "{ver}"',
-              'edition = "2021"',
-              '[lib]',
-              'name = "ps_shop_tracker_lib"',
-              'crate-type = ["staticlib", "cdylib", "rlib"]',
-              '[build-dependencies]',
-              'tauri-build = { version = "2", features = [] }',
-              '[dependencies]',
-              'tauri = { version = "2", features = [] }',
-              'serde = { version = "1", features = ["derive"] }',
-              'serde_json = "1"',
-          ]
-          write("src-tauri/Cargo.toml", "\n".join(cargo))
-          write("src-tauri/build.rs", "fn main() { tauri_build::build() }")
-          lib_rs = [
-              '#[cfg_attr(mobile, tauri::mobile_entry_point)]',
-              'pub fn run() {',
-              '  tauri::Builder::default().run(tauri::generate_context!()).expect("error");',
-              '}',
-          ]
-          write("src-tauri/src/lib.rs", "\n".join(lib_rs))
-          write("src-tauri/src/main.rs", "fn main() { ps_shop_tracker_lib::run(); }")
-
-          conf = {
-              "$schema": "https://schema.tauri.app/config/2",
-              "productName": "PS Shop Tracker",
-              "version": ver,
-              "identifier": "com.nhadanghoang.psshoptracker",
-              "build": {"frontendDist": "../dist-web"},
-              "app": {
-                  "security": {"csp": None},
-                  "windows": [{"title": "PS Shop Tracker", "width": 1200, "height": 800, "resizable": True}],
-              },
-              "bundle": {
-                  "active": True,
-                  "targets": "all",
-                  "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
-              },
-          }
-          write("src-tauri/tauri.conf.json", json.dumps(conf, indent=2))
-          cap = {"identifier": "default", "description": "Default permissions",
-                 "windows": ["main"], "permissions": ["core:default"]}
-          write("src-tauri/capabilities/default.json", json.dumps(cap, indent=2))
-          PY
-
-      - name: 3. Cai thu vien he thong Linux & xu ly anh
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev python3-pil
-
-      - name: 4. Cai dat Java 17
-        uses: actions/setup-java@v5
+      - name: 2. Cai Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: 5. Cai dat Android SDK
-        uses: android-actions/setup-android@v4
-
-      - name: 6. Cau hinh Android NDK & SDK Platform 34
+      - name: 3. Tinh so phien ban
+        env:
+          INPUT_VERSION: ${{ inputs.app_version }}
         run: |
-          yes | sdkmanager --licenses || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;26.3.11579264"
-          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
-          echo "NDK_HOME=$SDK/ndk/26.3.11579264" >> "$GITHUB_ENV"
+          if [[ "$INPUT_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            VER="$INPUT_VERSION"
+          else
+            LAST=$(git ls-remote --tags origin | sed -nE 's#.*refs/tags/v0\.0\.([0-9]+).*#\1#p' | sort -n | tail -n 1)
+            VER="0.0.$(( ${LAST:-0} + 1 ))"
+          fi
+          echo "VER=$VER" >> "$GITHUB_ENV"
+          echo "Phien ban: $VER"
 
-      - name: 7. Cai dat Rust & Android Targets
+      - name: 4. Cai Android SDK/NDK
+        run: |
+          echo "NDK_HOME=$ANDROID_HOME/ndk/26.3.11579264" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.3.11579264" >> "$GITHUB_ENV"
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f -executable | head -n 1)
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;26.3.11579264"
+
+      - name: 5. Cai Rust (ARM64)
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+          targets: aarch64-linux-android
 
-      - name: 8. Giu co dinh chu ky APK de dien thoai cai de ban cap nhat
-        uses: actions/cache@v5
+      - name: 6. Bo nho dem Cargo
+        uses: actions/cache@v4
         with:
-          path: /home/runner/.android/debug.keystore
-          key: ps-shop-tracker-signing-keystore-v1
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: ${{ runner.os }}-cargo-ps-v1-${{ hashFiles('**/Cargo.lock') }}
 
-      - name: 9. Tao chu ky APK neu chay lan dau
+      - name: 7. Cai Tauri CLI v2 va cong cu xu ly icon
         run: |
-          mkdir -p /home/runner/.android
-          if [ ! -f /home/runner/.android/debug.keystore ]; then
-            keytool -genkey -v -keystore /home/runner/.android/debug.keystore \
-              -storepass android -alias androiddebugkey -keypass android \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=PS Shop Tracker,O=PSSales,C=VN"
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick curl
+          if ! command -v cargo-tauri &> /dev/null; then
+            cargo install tauri-cli --version "^2.0.0" --locked
           fi
 
-      - name: 10. Luu dem Cargo tang toc bien dich
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri
-
-      - name: 11. Chuan bi file HTML (PS Shop Tracker.html)
+      - name: 8. Nap chu ky so co dinh
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          python3 - <<'PY'
-          import pathlib, shutil, sys
+          mkdir -p .github/keystore
+          KS=".github/keystore/savina-release.keystore"
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "Dung chu ky tu GitHub Secret"
+            echo "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$KS"
+          elif [ -f "$KS" ]; then
+            echo "Dung chu ky co san trong kho: $KS"
+          else
+            echo "Lan dau: tao chu ky va luu vao kho"
+            keytool -genkey -v -keystore "$KS" -alias savina -keyalg RSA -keysize 2048 \
+              -validity 10000 -storepass savina123 -keypass savina123 \
+              -dname "CN=PS Shop Tracker, O=PSSales, L=HCM, C=VN"
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add -f "$KS"
+            git commit -m "chore: luu chu ky Android co dinh [skip ci]"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
-          shutil.rmtree("dist-web", ignore_errors=True)
-          pathlib.Path("dist-web").mkdir(parents=True)
-          cands = ["PS Shop Tracker.html", "PS Shop Tracker.htm", "index.html", "index (2).html"]
-          found = [c for c in cands if pathlib.Path(c).is_file()]
-          if not found:
-              sys.exit("Khong tim thay file PS Shop Tracker.html o thu muc goc!")
-          shutil.copyfile(found[0], "dist-web/index.html")
-          print("Copied HTML:", found[0])
-          PY
-
-      - name: 12. Tai Logo Google Drive & chuan hoa 300x300
+      - name: 9. Dong goi giao dien, logo va cau hinh app
         run: |
-          curl -L "https://drive.google.com/uc?export=download&id=1uqfp9SCU5esRsvPtEZWHgBJsmeNad_I3" -o /tmp/raw_logo || true
-          python3 - <<'PY'
-          from PIL import Image
+          mkdir -p dist src-tauri/src
+          find . -maxdepth 1 -type f \( -iname "*.html" -o -iname "*.htm" -o -iname "*.css" -o -iname "*.js" -o -iname "*.json" -o -iname "*.png" -o -iname "*.jpg" -o -iname "*.svg" -o -iname "*.webp" \) -exec cp {} dist/ \;
 
-          try:
-              im = Image.open("/tmp/raw_logo").convert("RGBA")
-              from_drive = True
-          except Exception:
-              im = Image.new("RGBA", (300, 300), (15, 107, 115, 255))
-              from_drive = False
+          MAIN=""
+          for f in "PS Shop Tracker.html" "PS Shop Tracker.htm" "index.html" "index (2).html"; do
+            if [ -f "$f" ]; then MAIN="$f"; break; fi
+          done
+          if [ -z "$MAIN" ]; then echo "Khong tim thay file PS Shop Tracker.html"; exit 1; fi
+          cp "$MAIN" dist/index.html
 
-          side = max(im.width, im.height)
-          sq = Image.new("RGBA", (side, side), (255, 255, 255, 0))
-          sq.paste(im, ((side - im.width) // 2, (side - im.height) // 2), im)
-          img300 = sq.resize((300, 300), Image.LANCZOS)
-          img300.save("dist-web/logo-300x300.png", "PNG")
-          img300.resize((1024, 1024), Image.LANCZOS).save("src-tauri/icons/app-logo.png", "PNG")
-          print("Logo ready, from_drive =", from_drive)
-          PY
+          cat << 'JS_EOF' > patch-webview.mjs
+          import fs from 'fs';
+          const open = '<scr' + 'ipt>', close = '</scr' + 'ipt>';
+          const shim = [
+            '<style>button,a,[onclick],[role="button"]{touch-action:manipulation;cursor:pointer}</style>',
+            open,
+            '(function () {',
+            '  var nativeOpen = window.open ? window.open.bind(window) : null;',
+            '  window.open = function (url, target, features) {',
+            '    var u = url ? String(url) : "";',
+            '    if (!u || u.indexOf("about:") === 0) return nativeOpen ? nativeOpen(url, target, features) : null;',
+            '    window.location.href = u;',
+            '    return window;',
+            '  };',
+            '  document.addEventListener("click", function (e) {',
+            '    var a = e.target && e.target.closest ? e.target.closest("a[target=_blank]") : null;',
+            '    if (a && a.getAttribute("href")) { e.preventDefault(); window.location.href = a.getAttribute("href"); }',
+            '  }, true);',
+            '})();',
+            close
+          ].join('\n');
+          const p = 'dist/index.html';
+          let html = fs.readFileSync(p, 'utf8');
+          html = /<head[\s>]/i.test(html)
+            ? html.replace(/<head(\s[^>]*)?>/i, (m) => m + '\n' + shim)
+            : shim + '\n' + html;
+          fs.writeFileSync(p, html);
+          JS_EOF
+          node patch-webview.mjs
 
-      - name: 13. Cai dat Tauri CLI v2
-        run: cargo install tauri-cli --version "^2" --locked
+          ID="1uqfp9SCU5esRsvPtEZWHgBJsmeNad_I3"
+          curl -sL "https://drive.usercontent.google.com/download?id=${ID}&export=download&confirm=t" -o logo-raw || true
+          if identify logo-raw > /dev/null 2>&1; then
+            convert "logo-raw[0]" -trim +repage PNG32:logo.png
+          else
+            echo "::warning::Khong tai duoc logo, dung icon mau tam"
+            convert -size 512x512 xc:"#0F6B73" PNG32:logo.png
+          fi
+          convert -size 1024x1024 xc:"#FFFFFF" \( logo.png -resize 640x640 \) -gravity center -composite PNG32:app-icon.png
 
-      - name: 14. Sinh Icon & Khoi tao du an Android
+          cat << EOF > src-tauri/Cargo.toml
+          [package]
+          name = "ps-shop-tracker"
+          version = "${VER}"
+          edition = "2021"
+
+          [lib]
+          name = "ps_shop_tracker_lib"
+          crate-type = ["staticlib", "cdylib", "rlib"]
+
+          [build-dependencies]
+          tauri-build = { version = "2", features = [] }
+
+          [dependencies]
+          tauri = { version = "2", features = [] }
+          serde = { version = "1", features = ["derive"] }
+          serde_json = "1"
+          EOF
+
+          echo 'fn main() { tauri_build::build() }' > src-tauri/build.rs
+          echo 'fn main() { ps_shop_tracker_lib::run() }' > src-tauri/src/main.rs
+          cat << 'EOF' > src-tauri/src/lib.rs
+          #[cfg_attr(mobile, tauri::mobile_entry_point)]
+          pub fn run() {
+              tauri::Builder::default().run(tauri::generate_context!()).expect("error");
+          }
+          EOF
+
+          cat << EOF > src-tauri/tauri.conf.json
+          {
+            "\$schema": "https://schema.tauri.app/config/2",
+            "productName": "PS Shop Tracker",
+            "version": "${VER}",
+            "identifier": "com.nhadanghoang.psshoptracker",
+            "build": { "frontendDist": "../dist" },
+            "app": {
+              "windows": [ { "title": "PS Shop Tracker", "useHttpsScheme": true } ],
+              "security": { "csp": null }
+            },
+            "bundle": {
+              "active": true,
+              "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png"]
+            }
+          }
+          EOF
+
+      - name: 10. Tao du an Android, bien dich va ky APK
         run: |
-          cargo tauri icon src-tauri/icons/app-logo.png
-          if [ ! -d src-tauri/gen/android ]; then
+          cargo tauri icon app-icon.png
+          if [ ! -d "src-tauri/gen/android" ]; then
             cargo tauri android init --ci
           fi
-          cargo tauri icon src-tauri/icons/app-logo.png
+          cargo tauri icon app-icon.png
 
-      - name: 15. Bien dich APK bang Rust & Ky so Android
-        env:
-          BUILD_MODE: ${{ inputs.build_type }}
-        run: |
-          python3 - <<'PY'
-          import os, pathlib, shutil, subprocess, sys
+          APP="src-tauri/gen/android/app/src/main"
+          MAIN_KT=$(find "$APP/java" -name "MainActivity.kt" | head -n 1)
+          if [ -z "$MAIN_KT" ]; then echo "Khong tim thay MainActivity.kt"; exit 1; fi
 
-          mode = os.environ.get("BUILD_MODE") or "release"
-          cmd = ["cargo", "tauri", "android", "build", "--apk", "--target", "aarch64"]
-          if mode == "debug":
-              cmd.append("--debug")
-          subprocess.run(cmd, check=True)
+          cat << 'KT_EOF' > "$MAIN_KT"
+          package com.nhadanghoang.psshoptracker
 
-          out_dir = pathlib.Path("src-tauri/gen/android/app/build/outputs/apk")
-          apks = sorted(str(p) for p in out_dir.rglob("*.apk"))
-          if not apks:
-              sys.exit("Khong tim thay file APK!")
-          raw_apk = apks[0]
+          import android.app.Activity
+          import android.app.Dialog
+          import android.graphics.Color
+          import android.net.Uri
+          import android.os.Bundle
+          import android.os.Message
+          import android.view.View
+          import android.view.ViewGroup
+          import android.webkit.CookieManager
+          import android.webkit.JsPromptResult
+          import android.webkit.JsResult
+          import android.webkit.PermissionRequest
+          import android.webkit.ValueCallback
+          import android.webkit.WebChromeClient
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          import androidx.activity.OnBackPressedCallback
+          import androidx.core.view.ViewCompat
+          import androidx.core.view.WindowCompat
+          import androidx.core.view.WindowInsetsCompat
 
-          pathlib.Path("release-out").mkdir(exist_ok=True)
-          out_apk = "release-out/PS-Shop-Tracker-v" + os.environ["FINAL_APP_VERSION"] + ".apk"
+          class MainActivity : TauriActivity() {
+            private var appWebView: WebView? = null
 
-          if "unsigned" in os.path.basename(raw_apk):
-              bt_root = os.environ["ANDROID_HOME"] + "/build-tools"
-              bt = bt_root + "/" + sorted(os.listdir(bt_root))[-1]
-              subprocess.run([bt + "/zipalign", "-f", "-p", "4", raw_apk, "/tmp/aligned.apk"], check=True)
-              subprocess.run([bt + "/apksigner", "sign",
-                              "--ks", "/home/runner/.android/debug.keystore",
-                              "--ks-pass", "pass:android", "--key-pass", "pass:android",
-                              "--ks-key-alias", "androiddebugkey",
-                              "--out", out_apk, "/tmp/aligned.apk"], check=True)
-          else:
-              shutil.copyfile(raw_apk, out_apk)
-          print("APK ready:", out_apk)
-          PY
+            override fun onCreate(savedInstanceState: Bundle?) {
+              super.onCreate(savedInstanceState)
+              WindowCompat.setDecorFitsSystemWindows(window, false)
+              window.decorView.setBackgroundColor(Color.WHITE)
+              WindowCompat.getInsetsController(window, window.decorView).apply {
+                isAppearanceLightStatusBars = true
+                isAppearanceLightNavigationBars = true
+              }
+              ViewCompat.setOnApplyWindowInsetsListener(findViewById<View>(android.R.id.content)) { view, insets ->
+                val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                WindowInsetsCompat.CONSUMED
+              }
+              onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                  val wv = appWebView
+                  if (wv != null && wv.canGoBack()) {
+                    wv.goBack()
+                  } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                    isEnabled = true
+                  }
+                }
+              })
+            }
 
-      - name: 16. Luu APK vao Artifacts
-        uses: actions/upload-artifact@v7
+            override fun onWebViewCreate(webView: WebView) {
+              super.onWebViewCreate(webView)
+              appWebView = webView
+              CookieManager.getInstance().apply {
+                setAcceptCookie(true)
+                setAcceptThirdPartyCookies(webView, true)
+              }
+              webView.settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = true
+                javaScriptCanOpenWindowsAutomatically = true
+                setSupportMultipleWindows(true)
+              }
+              webView.post {
+                if (android.os.Build.VERSION.SDK_INT >= 26 && webView.webChromeClient !is PopupChromeClient) {
+                  webView.webChromeClient = PopupChromeClient(this@MainActivity, webView.webChromeClient)
+                }
+              }
+            }
+          }
+
+          class PopupChromeClient(
+            private val activity: Activity,
+            private val base: WebChromeClient?
+          ) : WebChromeClient() {
+            override fun onCreateWindow(view: WebView?, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message?): Boolean {
+              if (resultMsg == null) return false
+              val popup = WebView(activity)
+              popup.settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = true
+              }
+              CookieManager.getInstance().setAcceptThirdPartyCookies(popup, true)
+              val dialog = Dialog(activity, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
+              dialog.setContentView(popup, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+              popup.webViewClient = WebViewClient()
+              popup.webChromeClient = object : WebChromeClient() {
+                override fun onCloseWindow(window: WebView?) { dialog.dismiss() }
+              }
+              dialog.setOnDismissListener { popup.destroy() }
+              dialog.show()
+              (resultMsg.obj as WebView.WebViewTransport).webView = popup
+              resultMsg.sendToTarget()
+              return true
+            }
+            override fun onPermissionRequest(request: PermissionRequest?) { base?.onPermissionRequest(request) ?: super.onPermissionRequest(request) }
+            override fun onShowFileChooser(webView: WebView?, filePathCallback: ValueCallback<Array<Uri>>?, fileChooserParams: FileChooserParams?): Boolean =
+              base?.onShowFileChooser(webView, filePathCallback, fileChooserParams) ?: false
+            override fun onJsAlert(view: WebView?, url: String?, message: String?, result: JsResult?): Boolean =
+              base?.onJsAlert(view, url, message, result) ?: super.onJsAlert(view, url, message, result)
+            override fun onJsConfirm(view: WebView?, url: String?, message: String?, result: JsResult?): Boolean =
+              base?.onJsConfirm(view, url, message, result) ?: super.onJsConfirm(view, url, message, result)
+            override fun onJsPrompt(view: WebView?, url: String?, message: String?, defaultValue: String?, result: JsPromptResult?): Boolean =
+              base?.onJsPrompt(view, url, message, defaultValue, result) ?: super.onJsPrompt(view, url, message, defaultValue, result)
+          }
+          KT_EOF
+
+          cargo tauri android build --apk --target aarch64
+
+          RAW_APK=$(find src-tauri/gen/android/app/build/outputs/apk -name "*release*.apk" | head -n 1)
+          if [ -z "$RAW_APK" ]; then echo "Khong tim thay APK release"; exit 1; fi
+          BT="$ANDROID_HOME/build-tools/34.0.0"
+          OUT="PS-Shop-Tracker-v${VER}.apk"
+          "$BT/zipalign" -f -p 4 "$RAW_APK" aligned.apk
+          "$BT/apksigner" sign --ks .github/keystore/savina-release.keystore --ks-key-alias savina \
+            --ks-pass pass:savina123 --key-pass pass:savina123 --out "$OUT" aligned.apk
+          "$BT/apksigner" verify --verbose "$OUT"
+
+      - name: 11. Luu APK vao Artifacts
+        uses: actions/upload-artifact@v4
         with:
-          name: PS-Shop-Tracker-v${{ env.FINAL_APP_VERSION }}
-          path: release-out/PS-Shop-Tracker-v${{ env.FINAL_APP_VERSION }}.apk
+          name: PS-Shop-Tracker-v${{ env.VER }}
+          path: PS-Shop-Tracker-v${{ env.VER }}.apk
           if-no-files-found: error
 
-      - name: 17. Phat hanh phien ban moi len Releases
-        if: ${{ github.event_name == 'push' || inputs.publish_release }}
-        uses: softprops/action-gh-release@v3
+      - name: 12. Dang len Releases
+        uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ env.FINAL_APP_VERSION }}-b${{ env.FINAL_VERSION_CODE }}
-          name: "PS Shop Tracker v${{ env.FINAL_APP_VERSION }} (Build #${{ env.FINAL_VERSION_CODE }})"
-          body: "Ban cai dat Android PS Shop Tracker v${{ env.FINAL_APP_VERSION }} (Build #${{ env.FINAL_VERSION_CODE }}). Ho tro cai de cap nhat truc tiep tren dien thoai, giu nguyen dang nhap 14 ngay. Bam vao file APK ben duoi muc Assets de tai ve dien thoai Android."
-          files: release-out/PS-Shop-Tracker-v${{ env.FINAL_APP_VERSION }}.apk
+          tag_name: v${{ env.VER }}
+          name: PS Shop Tracker v${{ env.VER }}
+          files: PS-Shop-Tracker-v${{ env.VER }}.apk
