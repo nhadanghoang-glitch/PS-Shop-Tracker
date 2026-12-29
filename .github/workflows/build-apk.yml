@@ -24,7 +24,119 @@ steps:
   - name: 1. Tải mã nguồn từ GitHub
     uses: actions/checkout@v4
 
-  - name: 2. Cài thư viện hệ thống Linux & xử lý ảnh cho Tauri v2
+  - name: 2. Tự động khởi tạo toàn bộ 6 tệp khung Rust (src-tauri)
+    run: |
+      mkdir -p src-tauri/src src-tauri/capabilities src-tauri/icons
+
+      if [ ! -f "src-tauri/Cargo.toml" ]; then
+        cat << 'EOF' > src-tauri/Cargo.toml
+      [package]
+      name = "ps-shop-tracker"
+      version = "0.1.0"
+      edition = "2021"
+
+      [build-dependencies]
+      tauri-build = { version = "2", features = [] }
+
+      [dependencies]
+      tauri = { version = "2", features = [] }
+      serde = { version = "1", features = ["derive"] }
+      serde_json = "1"
+
+      [lib]
+      name = "ps_shop_tracker_lib"
+      crate-type = ["staticlib", "cdylib", "rlib"]
+      EOF
+        sed -i 's/^          //' src-tauri/Cargo.toml
+      fi
+
+      if [ ! -f "src-tauri/build.rs" ]; then
+        cat << 'EOF' > src-tauri/build.rs
+      fn main() {
+          tauri_build::build()
+      }
+      EOF
+        sed -i 's/^          //' src-tauri/build.rs
+      fi
+
+      if [ ! -f "src-tauri/tauri.conf.json" ]; then
+        cat << 'EOF' > src-tauri/tauri.conf.json
+      {
+        "\$schema": "https://schema.tauri.app/config/2",
+        "productName": "PS Shop Tracker",
+        "version": "0.1.0",
+        "identifier": "com.nhadanghoang.psshoptracker",
+        "build": {
+          "frontendDist": "../dist-web"
+        },
+        "app": {
+          "security": {
+            "csp": null
+          },
+          "windows": [
+            {
+              "title": "PS Shop Tracker",
+              "width": 1200,
+              "height": 800,
+              "resizable": true
+            }
+          ]
+        },
+        "bundle": {
+          "active": true,
+          "targets": "all",
+          "icon": [
+            "icons/32x32.png",
+            "icons/128x128.png",
+            "icons/128x128@2x.png",
+            "icons/icon.icns",
+            "icons/icon.ico"
+          ]
+        }
+      }
+      EOF
+        sed -i 's/^          //' src-tauri/tauri.conf.json
+      fi
+
+      if [ ! -f "src-tauri/src/lib.rs" ]; then
+        cat << 'EOF' > src-tauri/src/lib.rs
+      #[cfg_attr(mobile, tauri::mobile_entry_point)]
+      pub fn run() {
+          tauri::Builder::default()
+              .run(tauri::generate_context!())
+              .expect("error while running PS Shop Tracker");
+      }
+      EOF
+        sed -i 's/^          //' src-tauri/src/lib.rs
+      fi
+
+      if [ ! -f "src-tauri/src/main.rs" ]; then
+        cat << 'EOF' > src-tauri/src/main.rs
+      #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+      fn main() {
+          ps_shop_tracker_lib::run();
+      }
+      EOF
+        sed -i 's/^          //' src-tauri/src/main.rs
+      fi
+
+      if [ ! -f "src-tauri/capabilities/default.json" ]; then
+        cat << 'EOF' > src-tauri/capabilities/default.json
+      {
+        "\$schema": "../gen/schemas/desktop-schema.json",
+        "identifier": "default",
+        "description": "Default permissions for PS Shop Tracker",
+        "windows": ["main"],
+        "permissions": [
+          "core:default"
+        ]
+      }
+      EOF
+        sed -i 's/^          //' src-tauri/capabilities/default.json
+      fi
+
+  - name: 3. Cài thư viện hệ thống Linux & xử lý ảnh cho Tauri v2
     run: |
       sudo apt-get update
       sudo apt-get install -y \
@@ -39,30 +151,30 @@ steps:
         librsvg2-dev \
         python3-pil
 
-  - name: 3. Cài đặt Rust toolchain & target Android
+  - name: 4. Cài đặt Rust toolchain & target Android
     uses: dtolnay/rust-toolchain@stable
     with:
       targets: aarch64-linux-android,armv7-linux-androideabi
 
-  - name: 4. Cài đặt Java 17 (bắt buộc cho Android Gradle)
+  - name: 5. Cài đặt Java 17 (bắt buộc cho Android Gradle)
     uses: actions/setup-java@v4
     with:
       distribution: temurin
       java-version: '17'
 
-  - name: 5. Cài đặt Android SDK & NDK
+  - name: 6. Cài đặt Android SDK & NDK
     uses: android-actions/setup-android@v3
     with:
       api-level: '34'
       ndk-version: '26.3.11579264'
       build-tools: '34.0.0'
 
-  - name: 6. Cache thư viện Cargo
+  - name: 7. Cache thư viện Cargo
     uses: Swatinem/rust-cache@v2
     with:
       workspaces: 'src-tauri -> target'
 
-  - name: 7. Chuẩn bị nguồn HTML tĩnh (PS Shop Tracker.html)
+  - name: 8. Chuẩn bị nguồn HTML tĩnh (PS Shop Tracker.html)
     run: |
       rm -rf dist-web
       mkdir -p dist-web
@@ -79,7 +191,7 @@ steps:
         exit 1
       fi
 
-  - name: 8. Tải Logo từ Google Drive & chuẩn hóa kích thước 300x300
+  - name: 9. Tải Logo từ Google Drive & chuẩn hóa kích thước 300x300
     run: |
       mkdir -p src-tauri/icons
       DRIVE_ID="1uqfp9SCU5esRsvPtEZWHgBJsmeNad_I3"
@@ -96,17 +208,15 @@ steps:
       if os.path.exists("/tmp/raw_logo"):
           try:
               im = Image.open("/tmp/raw_logo").convert("RGBA")
-              # Căn giữa ảnh gốc lên khung vuông trong suốt để không bị méo tỷ lệ
               side = max(im.width, im.height)
               square = Image.new("RGBA", (side, side), (255, 255, 255, 0))
               square.paste(im, ((side - im.width) // 2, (side - im.height) // 2), im)
               square.resize((300, 300), Image.Resampling.LANCZOS).save(out_300, "PNG")
-              # Tauri CLI yêu cầu nguồn vuông chuẩn (1024x1024 từ bản 300x300) để sinh đủ bộ icon Android
               square.resize((300, 300), Image.Resampling.LANCZOS).resize((1024, 1024), Image.Resampling.LANCZOS).save(out_tauri, "PNG")
               loaded = True
               print("Đã tải và chuẩn hóa logo Google Drive về 300x300 thành công!")
           except Exception as e:
-              print("Không đọc được file ảnh từ Drive (có thể chưa bật chia sẻ công khai), dùng logo dự phòng PS:", e)
+              print("Không đọc được file ảnh từ Drive, dùng logo dự phòng PS:", e)
 
       if not loaded:
           fallback = Image.new("RGBA", (300, 300), (15, 107, 115, 255))
@@ -116,10 +226,10 @@ steps:
           fallback.resize((1024, 1024), Image.Resampling.LANCZOS).save(out_tauri, "PNG")
       EOF
 
-  - name: 9. Cài đặt Tauri CLI
+  - name: 10. Cài đặt Tauri CLI
     run: cargo install tauri-cli --version "^2.0.0" --locked
 
-  - name: 10. Sinh bộ Icon ứng dụng & Khởi tạo Android Project
+  - name: 11. Sinh bộ Icon ứng dụng & Khởi tạo Android Project
     env:
       ANDROID_HOME: \${{ env.ANDROID_SDK_ROOT }}
       NDK_HOME: \${{ env.ANDROID_NDK_ROOT }}
@@ -130,7 +240,7 @@ steps:
       fi
       cargo tauri icon src-tauri/icons/app-logo.png
 
-  - name: 11. Build APK bằng Tauri Mobile (Rust)
+  - name: 12. Build APK bằng Tauri Mobile (Rust)
     env:
       ANDROID_HOME: \${{ env.ANDROID_SDK_ROOT }}
       NDK_HOME: \${{ env.ANDROID_NDK_ROOT }}
@@ -142,7 +252,7 @@ steps:
         cargo tauri android build --debug --apk true --target aarch64
       fi
 
-  - name: 12. Tải file APK lên Artifacts
+  - name: 13. Tải file APK lên Artifacts
     uses: actions/upload-artifact@v4
     with:
       name: PS-Shop-Tracker-APK
