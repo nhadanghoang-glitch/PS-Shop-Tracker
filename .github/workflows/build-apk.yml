@@ -1,142 +1,169 @@
 name: Build PS Shop Tracker APK (Rust)
 
 on:
+push:
+branches:
+- main
+paths:
+- 'PS Shop Tracker.html'
+- 'PS Shop Tracker.htm'
+- 'index.html'
 workflow_dispatch:
 inputs:
+app_version:
+description: 'Số phiên bản (VD: 1.0.2 - Để trống sẽ tự động tăng theo lần chạy)'
+required: false
+default: ''
+type: string
 build_type:
-description: 'Loại bản build APK (chọn debug để cài trực tiếp lên điện thoại)'
+description: 'Chế độ đóng gói (release = tối ưu nhẹ máy, debug = kiểm thử)'
 required: true
-default: 'debug'
+default: 'release'
 type: choice
 options:
-- debug
 - release
+- debug
+publish_release:
+description: 'Tạo trang Tải APK trực tiếp tại mục Releases cho điện thoại'
+required: false
+default: true
+type: boolean
 
 permissions:
-contents: read
+contents: write
 
 jobs:
 build-android-apk:
-name: Build APK (Rust)
+name: Build & Sign APK (Rust)
 runs-on: ubuntu-22.04
 
 steps:
-  - name: 1. Tải mã nguồn từ GitHub
+  - name: 1. Tải mã nguồn từ kho GitHub
     uses: actions/checkout@v4
 
-  - name: 2. Tự động khởi tạo toàn bộ 6 tệp khung Rust (src-tauri)
+  - name: 2. Khởi tạo khung Rust Tauri & Tăng số phiên bản APK
+    env:
+      INPUT_VERSION: \${{ inputs.app_version }}
+      RUN_NUM: \${{ github.run_number }}
     run: |
-      mkdir -p src-tauri/src src-tauri/capabilities src-tauri/icons
+      python3 - << 'PY'
+      import json
+      import os
+      import pathlib
+      import re
 
-      if [ ! -f "src-tauri/Cargo.toml" ]; then
-        cat << 'EOF' > src-tauri/Cargo.toml
-      [package]
+      run_num = int(os.environ.get("RUN_NUM", "1"))
+      raw_ver = os.environ.get("INPUT_VERSION", "").strip()
+      if re.match(r"^\d+\.\d+\.\d+\$", raw_ver):
+          app_ver = raw_ver
+      else:
+          app_ver = f"1.0.{run_num}"
+
+      with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as f:
+          f.write(f"FINAL_APP_VERSION={app_ver}\n")
+          f.write(f"FINAL_VERSION_CODE={run_num}\n")
+
+      print(f"Phiên bản APK: v{app_ver} (Android versionCode: {run_num})")
+
+      pathlib.Path("src-tauri/src").mkdir(parents=True, exist_ok=True)
+      pathlib.Path("src-tauri/capabilities").mkdir(parents=True, exist_ok=True)
+      pathlib.Path("src-tauri/icons").mkdir(parents=True, exist_ok=True)
+
+      cargo_toml = f"""[package]
       name = "ps-shop-tracker"
-      version = "0.1.0"
+      version = "{app_ver}"
       edition = "2021"
 
       [build-dependencies]
-      tauri-build = { version = "2", features = [] }
+      tauri-build = {{ version = "2", features = [] }}
 
       [dependencies]
-      tauri = { version = "2", features = [] }
-      serde = { version = "1", features = ["derive"] }
+      tauri = {{ version = "2", features = [] }}
+      serde = {{ version = "1", features = ["derive"] }}
       serde_json = "1"
 
       [lib]
       name = "ps_shop_tracker_lib"
       crate-type = ["staticlib", "cdylib", "rlib"]
-      EOF
-        sed -i 's/^          //' src-tauri/Cargo.toml
-      fi
+      """
+      cargo_clean = "\n".join(line[10:] if line.startswith("          ") else line for line in cargo_toml.splitlines()) + "\n"
+      pathlib.Path("src-tauri/Cargo.toml").write_text(cargo_clean, encoding="utf-8")
 
-      if [ ! -f "src-tauri/build.rs" ]; then
-        cat << 'EOF' > src-tauri/build.rs
-      fn main() {
-          tauri_build::build()
-      }
-      EOF
-        sed -i 's/^          //' src-tauri/build.rs
-      fi
+      pathlib.Path("src-tauri/build.rs").write_text("fn main() {\n    tauri_build::build()\n}\n", encoding="utf-8")
 
-      if [ ! -f "src-tauri/tauri.conf.json" ]; then
-        cat << 'EOF' > src-tauri/tauri.conf.json
-      {
-        "\$schema": "https://schema.tauri.app/config/2",
-        "productName": "PS Shop Tracker",
-        "version": "0.1.0",
-        "identifier": "com.nhadanghoang.psshoptracker",
-        "build": {
-          "frontendDist": "../dist-web"
-        },
-        "app": {
-          "security": {
-            "csp": null
+      lib_rs = (
+          "#[cfg_attr(mobile, tauri::mobile_entry_point)]\n"
+          "pub fn run() {\n"
+          "    tauri::Builder::default()\n"
+          "        .run(tauri::generate_context!())\n"
+          "        .expect(\"error while running PS Shop Tracker\");\n"
+          "}\n"
+      )
+      pathlib.Path("src-tauri/src/lib.rs").write_text(lib_rs, encoding="utf-8")
+
+      main_rs = (
+          "#![cfg_attr(not(debug_assertions), windows_subsystem = \"windows\")]\n\n"
+          "fn main() {\n"
+          "    ps_shop_tracker_lib::run();\n"
+          "}\n"
+      )
+      pathlib.Path("src-tauri/src/main.rs").write_text(main_rs, encoding="utf-8")
+
+      tauri_conf = {
+          "\$schema": "https://schema.tauri.app/config/2",
+          "productName": "PS Shop Tracker",
+          "version": app_ver,
+          "identifier": "com.nhadanghoang.psshoptracker",
+          "build": {
+              "frontendDist": "../dist-web"
           },
-          "windows": [
-            {
-              "title": "PS Shop Tracker",
-              "width": 1200,
-              "height": 800,
-              "resizable": true
-            }
-          ]
-        },
-        "bundle": {
-          "active": true,
-          "targets": "all",
-          "icon": [
-            "icons/32x32.png",
-            "icons/128x128.png",
-            "icons/128x128@2x.png",
-            "icons/icon.icns",
-            "icons/icon.ico"
-          ]
-        }
+          "app": {
+              "security": {
+                  "csp": None
+              },
+              "windows": [
+                  {
+                      "title": "PS Shop Tracker",
+                      "width": 1200,
+                      "height": 800,
+                      "resizable": True
+                  }
+              ]
+          },
+          "bundle": {
+              "active": True,
+              "targets": "all",
+              "icon": [
+                  "icons/32x32.png",
+                  "icons/128x128.png",
+                  "icons/128x128@2x.png",
+                  "icons/icon.icns",
+                  "icons/icon.ico"
+              ],
+              "android": {
+                  "versionCode": run_num
+              }
+          }
       }
-      EOF
-        sed -i 's/^          //' src-tauri/tauri.conf.json
-      fi
+      pathlib.Path("src-tauri/tauri.conf.json").write_text(
+          json.dumps(tauri_conf, indent=2, ensure_ascii=False) + "\n",
+          encoding="utf-8"
+      )
 
-      if [ ! -f "src-tauri/src/lib.rs" ]; then
-        cat << 'EOF' > src-tauri/src/lib.rs
-      #[cfg_attr(mobile, tauri::mobile_entry_point)]
-      pub fn run() {
-          tauri::Builder::default()
-              .run(tauri::generate_context!())
-              .expect("error while running PS Shop Tracker");
+      cap_conf = {
+          "\$schema": "../gen/schemas/desktop-schema.json",
+          "identifier": "default",
+          "description": "Default permissions for PS Shop Tracker",
+          "windows": ["main"],
+          "permissions": ["core:default"]
       }
-      EOF
-        sed -i 's/^          //' src-tauri/src/lib.rs
-      fi
+      pathlib.Path("src-tauri/capabilities/default.json").write_text(
+          json.dumps(cap_conf, indent=2, ensure_ascii=False) + "\n",
+          encoding="utf-8"
+      )
+      PY
 
-      if [ ! -f "src-tauri/src/main.rs" ]; then
-        cat << 'EOF' > src-tauri/src/main.rs
-      #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-
-      fn main() {
-          ps_shop_tracker_lib::run();
-      }
-      EOF
-        sed -i 's/^          //' src-tauri/src/main.rs
-      fi
-
-      if [ ! -f "src-tauri/capabilities/default.json" ]; then
-        cat << 'EOF' > src-tauri/capabilities/default.json
-      {
-        "\$schema": "../gen/schemas/desktop-schema.json",
-        "identifier": "default",
-        "description": "Default permissions for PS Shop Tracker",
-        "windows": ["main"],
-        "permissions": [
-          "core:default"
-        ]
-      }
-      EOF
-        sed -i 's/^          //' src-tauri/capabilities/default.json
-      fi
-
-  - name: 3. Cài thư viện hệ thống Linux & xử lý ảnh cho Tauri v2
+  - name: 3. Cài thư viện hệ thống Linux & xử lý ảnh
     run: |
       sudo apt-get update
       sudo apt-get install -y \
@@ -151,12 +178,12 @@ steps:
         librsvg2-dev \
         python3-pil
 
-  - name: 4. Cài đặt Rust toolchain & target Android
+  - name: 4. Cài đặt Rust & Target Android
     uses: dtolnay/rust-toolchain@stable
     with:
       targets: aarch64-linux-android,armv7-linux-androideabi
 
-  - name: 5. Cài đặt Java 17 (bắt buộc cho Android Gradle)
+  - name: 5. Cài đặt Java 17
     uses: actions/setup-java@v4
     with:
       distribution: temurin
@@ -169,12 +196,33 @@ steps:
       ndk-version: '26.3.11579264'
       build-tools: '34.0.0'
 
-  - name: 7. Cache thư viện Cargo
+  - name: 7. Giữ cố định chữ ký APK để điện thoại cài đè bản cập nhật mới
+    uses: actions/cache@v4
+    with:
+      path: ~/.android/debug.keystore
+      key: ps-shop-tracker-signing-keystore-v1
+
+  - name: 8. Khởi tạo chữ ký số nếu chạy lần đầu
+    run: |
+      mkdir -p ~/.android
+      if [ ! -f ~/.android/debug.keystore ]; then
+        keytool -genkey -v \
+          -keystore ~/.android/debug.keystore \
+          -storepass android \
+          -alias androiddebugkey \
+          -keypass android \
+          -keyalg RSA \
+          -keysize 2048 \
+          -validity 10000 \
+          -dname "CN=PS Shop Tracker,O=PSSales,C=VN"
+      fi
+
+  - name: 9. Lưu đệm Cargo tăng tốc các lần cập nhật sau
     uses: Swatinem/rust-cache@v2
     with:
       workspaces: 'src-tauri -> target'
 
-  - name: 8. Chuẩn bị nguồn HTML tĩnh (PS Shop Tracker.html)
+  - name: 10. Chuẩn bị file HTML (PS Shop Tracker.html)
     run: |
       rm -rf dist-web
       mkdir -p dist-web
@@ -187,17 +235,15 @@ steps:
       elif [ -f "index (2).html" ]; then
         cp -v "index (2).html" dist-web/index.html
       else
-        echo "Không tìm thấy file PS Shop Tracker.html ở thư mục gốc của repo!"
+        echo "Không tìm thấy file PS Shop Tracker.html ở thư mục gốc của kho GitHub!"
         exit 1
       fi
 
-  - name: 9. Tải Logo từ Google Drive & chuẩn hóa kích thước 300x300
+  - name: 11. Tải Logo từ Google Drive & chuẩn hóa kích thước 300x300
     run: |
-      mkdir -p src-tauri/icons
       DRIVE_ID="1uqfp9SCU5esRsvPtEZWHgBJsmeNad_I3"
       curl -L "https://drive.google.com/uc?export=download&id=\${DRIVE_ID}" -o /tmp/raw_logo || true
-
-      python3 - << 'EOF'
+      python3 - << 'PY'
       from PIL import Image, ImageDraw
       import os
 
@@ -211,25 +257,26 @@ steps:
               side = max(im.width, im.height)
               square = Image.new("RGBA", (side, side), (255, 255, 255, 0))
               square.paste(im, ((side - im.width) // 2, (side - im.height) // 2), im)
-              square.resize((300, 300), Image.Resampling.LANCZOS).save(out_300, "PNG")
-              square.resize((300, 300), Image.Resampling.LANCZOS).resize((1024, 1024), Image.Resampling.LANCZOS).save(out_tauri, "PNG")
+              img_300 = square.resize((300, 300), Image.Resampling.LANCZOS)
+              img_300.save(out_300, "PNG")
+              img_300.resize((1024, 1024), Image.Resampling.LANCZOS).save(out_tauri, "PNG")
               loaded = True
-              print("Đã tải và chuẩn hóa logo Google Drive về 300x300 thành công!")
+              print("Đã chuẩn hóa logo Google Drive về 300x300 thành công!")
           except Exception as e:
-              print("Không đọc được file ảnh từ Drive, dùng logo dự phòng PS:", e)
+              print("Dùng logo dự phòng PS:", e)
 
       if not loaded:
-          fallback = Image.new("RGBA", (300, 300), (15, 107, 115, 255))
-          d = ImageDraw.Draw(fallback)
-          d.rounded_rectangle([20, 20, 280, 280], radius=48, outline=(133, 206, 209, 255), width=12)
-          fallback.save(out_300, "PNG")
-          fallback.resize((1024, 1024), Image.Resampling.LANCZOS).save(out_tauri, "PNG")
-      EOF
+          fb = Image.new("RGBA", (300, 300), (15, 107, 115, 255))
+          draw = ImageDraw.Draw(fb)
+          draw.rounded_rectangle([20, 20, 280, 280], radius=48, outline=(133, 206, 209, 255), width=12)
+          fb.save(out_300, "PNG")
+          fb.resize((1024, 1024), Image.Resampling.LANCZOS).save(out_tauri, "PNG")
+      PY
 
-  - name: 10. Cài đặt Tauri CLI
+  - name: 12. Cài đặt Tauri CLI v2
     run: cargo install tauri-cli --version "^2.0.0" --locked
 
-  - name: 11. Sinh bộ Icon ứng dụng & Khởi tạo Android Project
+  - name: 13. Sinh bộ Icon & Khởi tạo dự án Android
     env:
       ANDROID_HOME: \${{ env.ANDROID_SDK_ROOT }}
       NDK_HOME: \${{ env.ANDROID_NDK_ROOT }}
@@ -240,21 +287,57 @@ steps:
       fi
       cargo tauri icon src-tauri/icons/app-logo.png
 
-  - name: 12. Build APK bằng Tauri Mobile (Rust)
+  - name: 14. Biên dịch APK bằng Rust & Ký số chuẩn Android
     env:
       ANDROID_HOME: \${{ env.ANDROID_SDK_ROOT }}
       NDK_HOME: \${{ env.ANDROID_NDK_ROOT }}
     run: |
-      BUILD_TYPE="\${{ inputs.build_type || 'debug' }}"
-      if [ "\$BUILD_TYPE" = "release" ]; then
-        cargo tauri android build --apk true --target aarch64
-      else
+      BUILD_MODE="\${{ inputs.build_type || 'release' }}"
+      if [ "\$BUILD_MODE" = "debug" ]; then
         cargo tauri android build --debug --apk true --target aarch64
+      else
+        cargo tauri android build --apk true --target aarch64
       fi
 
-  - name: 13. Tải file APK lên Artifacts
+      mkdir -p release-out
+      RAW_APK=\$(find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" | head -n 1)
+      if [ -z "\$RAW_APK" ]; then
+        echo "Không tìm thấy tệp APK đầu ra!"
+        exit 1
+      fi
+
+      FINAL_APK="release-out/PS-Shop-Tracker-v\${FINAL_APP_VERSION}.apk"
+      if echo "\$RAW_APK" | grep -q "unsigned"; then
+        ZIPALIGN=$(find "$ANDROID_SDK_ROOT/build-tools" -name zipalign | head -n 1)
+        APKSIGNER=$(find "$ANDROID_SDK_ROOT/build-tools" -name apksigner | head -n 1)
+        "$ZIPALIGN" -v -p 4 "$RAW_APK" /tmp/aligned.apk
+        "\$APKSIGNER" sign \
+          --ks ~/.android/debug.keystore \
+          --ks-pass pass:android \
+          --key-pass pass:android \
+          --ks-key-alias androiddebugkey \
+          --out "\$FINAL_APK" \
+          /tmp/aligned.apk
+      else
+        cp -v "$RAW_APK" "$FINAL_APK"
+      fi
+      echo "Đã đóng gói thành công: \$FINAL_APK"
+
+  - name: 15. Lưu APK vào Artifacts
     uses: actions/upload-artifact@v4
     with:
-      name: PS-Shop-Tracker-APK
-      path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+      name: PS-Shop-Tracker-v\${{ env.FINAL_APP_VERSION }}
+      path: release-out/*.apk
       if-no-files-found: error
+
+  - name: 16. Phát hành phiên bản mới lên mục Releases (Tải trực tiếp trên điện thoại)
+    if: \${{ inputs.publish_release != false }}
+    uses: softprops/action-gh-release@v2
+    with:
+      tag_name: v${{ env.FINAL_APP_VERSION }}-b${{ env.FINAL_VERSION_CODE }}
+      name: PS Shop Tracker v${{ env.FINAL_APP_VERSION }} (Build #${{ env.FINAL_VERSION_CODE }})
+      body: |
+        ### Bản cài đặt Android: PS Shop Tracker v\${{ env.FINAL_APP_VERSION }}
+        - **Mã phiên bản nội bộ (`versionCode`):** `${{ env.FINAL_VERSION_CODE }}` (Hỗ trợ cài đè nâng cấp trực tiếp trên điện thoại, giữ nguyên phiên đăng nhập 14 ngày).
+        - **Cách cài đặt / cập nhật:** Bấm trực tiếp vào tệp **`PS-Shop-Tracker-v${{ env.FINAL_APP_VERSION }}.apk`** ở mục **Assets** bên dưới để tải thẳng về điện thoại Android.
+      files: release-out/*.apk
