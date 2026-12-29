@@ -1,145 +1,150 @@
 {
-"name": "Build PS Shop Tracker APK (Rust)",
-"on": {
-"push": {
-"branches": ["main"],
-"paths": [
-"PS Shop Tracker.html",
-"PS Shop Tracker.htm",
-"index.html"
-]
-},
-"workflow_dispatch": {
-"inputs": {
-"app_version": {
-"description": "So phien ban (VD: 1.0.2 - De trong se tu dong tang)",
-"required": false,
-"default": "",
-"type": "string"
-},
-"build_type": {
-"description": "Che do dong goi APK",
-"required": true,
-"default": "release",
-"type": "choice",
-"options": ["release", "debug"]
-},
-"publish_release": {
-"description": "Phat hanh trang tai APK truc tiep tai muc Releases",
-"required": false,
-"default": true,
-"type": "boolean"
-}
-}
-}
-},
-"permissions": {
-"contents": "write"
-},
-"jobs": {
-"build-android-apk": {
-"name": "Build & Sign APK (Rust)",
-"runs-on": "ubuntu-22.04",
-"steps": [
-{
-"name": "1. Checkout repository",
-"uses": "actions/checkout@v4"
-},
-{
-"name": "2. Khoi tao khung Rust Tauri & Cap nhat phien ban APK",
-"env": {
-"INPUT_VERSION": "${{ inputs.app_version }}",
-"RUN_NUM": "${{ github.run_number }}"
-},
-"run": "python3 - << 'PY'\nimport json, os, pathlib\nnl = chr(10)\nrun_num = int(os.environ.get('RUN_NUM', '1'))\nraw_ver = os.environ.get('INPUT_VERSION', '').strip()\nparts = raw_ver.split('.')\napp_ver = raw_ver if (len(parts) == 3 and all(p.isdigit() for p in parts)) else f'1.0.{run_num}'\nwith open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as f:\n    f.write(f'FINAL_APP_VERSION={app_ver}' + nl)\n    f.write(f'FINAL_VERSION_CODE={run_num}' + nl)\nprint(f'Building APK v{app_ver} (build #{run_num})')\npathlib.Path('src-tauri/src').mkdir(parents=True, exist_ok=True)\npathlib.Path('src-tauri/capabilities').mkdir(parents=True, exist_ok=True)\npathlib.Path('src-tauri/icons').mkdir(parents=True, exist_ok=True)\ncargo_lines = [\n    '[package]',\n    'name = "ps-shop-tracker"',\n    f'version = "{app_ver}"',\n    'edition = "2021"',\n    '',\n    '[build-dependencies]',\n    'tauri-build = { version = "2", features = [] }',\n    '',\n    '[dependencies]',\n    'tauri = { version = "2", features = [] }',\n    'serde = { version = "1", features = ["derive"] }',\n    'serde_json = "1"',\n    '',\n    '[lib]',\n    'name = "ps_shop_tracker_lib"',\n    'crate-type = ["staticlib", "cdylib", "rlib"]'\n]\npathlib.Path('src-tauri/Cargo.toml').write_text(nl.join(cargo_lines) + nl, encoding='utf-8')\npathlib.Path('src-tauri/build.rs').write_text('fn main() { tauri_build::build() }' + nl, encoding='utf-8')\nlib_lines = [\n    '#[cfg_attr(mobile, tauri::mobile_entry_point)]',\n    'pub fn run() {',\n    '    tauri::Builder::default()',\n    '        .run(tauri::generate_context!())',\n    '        .expect("error while running PS Shop Tracker");',\n    '}'\n]\npathlib.Path('src-tauri/src/lib.rs').write_text(nl.join(lib_lines) + nl, encoding='utf-8')\nmain_lines = [\n    '#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]',\n    'fn main() {',\n    '    ps_shop_tracker_lib::run();',\n    '}'\n]\npathlib.Path('src-tauri/src/main.rs').write_text(nl.join(main_lines) + nl, encoding='utf-8')\ntauri_conf = {\n    '$schema': 'https://schema.tauri.app/config/2',\n    'productName': 'PS Shop Tracker',\n    'version': app_ver,\n    'identifier': 'com.nhadanghoang.psshoptracker',\n    'build': {'frontendDist': '../dist-web'},\n    'app': {\n        'security': {'csp': None},\n        'windows': [{'title': 'PS Shop Tracker', 'width': 1200, 'height': 800, 'resizable': True}]\n    },\n    'bundle': {\n        'active': True,\n        'targets': 'all',\n        'icon': ['icons/32x32.png', 'icons/128x128.png', 'icons/128x128@2x.png', 'icons/icon.icns', 'icons/icon.ico']\n    }\n}\npathlib.Path('src-tauri/tauri.conf.json').write_text(json.dumps(tauri_conf, indent=2) + nl, encoding='utf-8')\ncap_conf = {\n    'identifier': 'default',\n    'description': 'Default permissions for PS Shop Tracker',\n    'windows': ['main'],\n    'permissions': ['core:default']\n}\npathlib.Path('src-tauri/capabilities/default.json').write_text(json.dumps(cap_conf, indent=2) + nl, encoding='utf-8')\nPY"
-},
-{
-"name": "3. Cai thu vien he thong Linux & xu ly anh",
-"run": "sudo apt-get update\nsudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev python3-pil"
-},
-{
-"name": "4. Cai dat Java 17",
-"uses": "actions/setup-java@v4",
-"with": {
-"distribution": "temurin",
-"java-version": "17"
-}
-},
-{
-"name": "5. Cai dat Android SDK",
-"uses": "android-actions/setup-android@v3"
-},
-{
-"name": "6. Cau hinh Android NDK & SDK Platform 34",
-"run": "yes | sdkmanager --licenses > /dev/null || true\nsdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;26.3.11579264"\nSDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"\nNDK_DIR="$SDK_DIR/ndk/26.3.11579264"\necho "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"\necho "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"\necho "NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV""
-},
-{
-"name": "7. Cai dat Rust & Android Targets",
-"uses": "dtolnay/rust-toolchain@stable",
-"with": {
-"targets": "aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android"
-}
-},
-{
-"name": "8. Giu co dinh chu ky APK de dien thoai cai de ban cap nhat",
-"uses": "actions/cache@v4",
-"with": {
-"path": "~/.android/debug.keystore",
-"key": "ps-shop-tracker-signing-keystore-v1"
-}
-},
-{
-"name": "9. Tao chu ky APK neu chay lan dau",
-"run": "mkdir -p ~/.android\nif [ ! -f ~/.android/debug.keystore ]; then\n  keytool -genkey -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=PS Shop Tracker,O=PSSales,C=VN"\nfi"
-},
-{
-"name": "10. Luu dem Cargo tang toc bien dich",
-"uses": "Swatinem/rust-cache@v2",
-"with": {
-"workspaces": "src-tauri -> target"
-}
-},
-{
-"name": "11. Chuan bi file HTML (PS Shop Tracker.html)",
-"run": "rm -rf dist-web\nmkdir -p dist-web\nif [ -f "PS Shop Tracker.html" ]; then\n  cp -v "PS Shop Tracker.html" dist-web/index.html\nelif [ -f "PS Shop Tracker.htm" ]; then\n  cp -v "PS Shop Tracker.htm" dist-web/index.html\nelif [ -f "index.html" ]; then\n  cp -v "index.html" dist-web/index.html\nelif [ -f "index (2).html" ]; then\n  cp -v "index (2).html" dist-web/index.html\nelse\n  echo "Khong tim thay file PS Shop Tracker.html o thu muc goc cua repo!"\n  exit 1\nfi"
-},
-{
-"name": "12. Tai Logo Google Drive & chuan hoa 300x300",
-"run": "DRIVE_ID="1uqfp9SCU5esRsvPtEZWHgBJsmeNad_I3"\ncurl -L "https://drive.google.com/uc?export=download&id=${DRIVE_ID}" -o /tmp/raw_logo || true\npython3 - << 'PY'\nfrom PIL import Image, ImageDraw\nimport os\nout_300 = 'dist-web/logo-300x300.png'\nout_tauri = 'src-tauri/icons/app-logo.png'\nloaded = False\nif os.path.exists('/tmp/raw_logo'):\n    try:\n        im = Image.open('/tmp/raw_logo').convert('RGBA')\n        side = max(im.width, im.height)\n        square = Image.new('RGBA', (side, side), (255, 255, 255, 0))\n        square.paste(im, ((side - im.width) // 2, (side - im.height) // 2), im)\n        img_300 = square.resize((300, 300), Image.Resampling.LANCZOS)\n        img_300.save(out_300, 'PNG')\n        img_300.resize((1024, 1024), Image.Resampling.LANCZOS).save(out_tauri, 'PNG')\n        loaded = True\n        print('Logo 300x300 ready!')\n    except Exception as e:\n        print('Fallback logo:', e)\nif not loaded:\n    fb = Image.new('RGBA', (300, 300), (15, 107, 115, 255))\n    draw = ImageDraw.Draw(fb)\n    draw.rounded_rectangle([20, 20, 280, 280], radius=48, outline=(133, 206, 209, 255), width=12)\n    fb.save(out_300, 'PNG')\n    fb.resize((1024, 1024), Image.Resampling.LANCZOS).save(out_tauri, 'PNG')\nPY"
-},
-{
-"name": "13. Cai dat Tauri CLI v2",
-"run": "cargo install tauri-cli --version "^2.0.0" --locked"
-},
-{
-"name": "14. Sinh Icon & Khoi tao du an Android",
-"run": "cargo tauri icon src-tauri/icons/app-logo.png\nif [ ! -d "src-tauri/gen/android" ]; then\n  cargo tauri android init --ci\nfi\ncargo tauri icon src-tauri/icons/app-logo.png"
-},
-{
-"name": "15. Bien dich APK bang Rust & Ky so Android",
-"run": "BUILD_MODE="${{ inputs.build_type }}"\nif [ "$BUILD_MODE\" = \"debug\" ]; then\n  cargo tauri android build --debug --apk --target aarch64\nelse\n  cargo tauri android build --apk --target aarch64\nfi\nmkdir -p release-out\nRAW_APK=$(find src-tauri/gen/android/app/build/outputs/apk -name ".apk" \vert{} head -n 1)\nif [ -z "$RAW_APK\" ]; then\n  echo \"Khong tim thay file APK sau khi build!\"\n  exit 1\nfi\nFINAL_APK=\"release-out/PS-Shop-Tracker-v${FINAL_APP_VERSION}.apk"\nif echo "$RAW_APK\" | grep -q \"unsigned\"; then\n  ZIPALIGN=$(find "$ANDROID_HOME/build-tools\" -name zipalign | sort -V | tail -n 1)\n  APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)\n  "$ZIPALIGN" -v -p 4 "$RAW_APK" /tmp/aligned.apk\n  "$APKSIGNER" sign --ks ~/.android/debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out "$FINAL_APK" /tmp/aligned.apk\nelse\n  cp -v "$RAW_APK" "$FINAL_APK"\nfi\necho "APK san sang: $FINAL_APK""
-},
-{
-"name": "16. Luu APK vao Artifacts",
-"uses": "actions/upload-artifact@v4",
-"with": {
-"name": "PS-Shop-Tracker-v${{ env.FINAL_APP_VERSION }}",
-"path": "release-out/.apk",
-"if-no-files-found": "error"
-}
-},
-{
-"name": "17. Phat hanh phien ban moi len Releases",
-"if": "${{ inputs.publish_release != false && inputs.publish_release != 'false' }}",
-"uses": "softprops/action-gh-release@v2",
-"with": {
-"tag_name": "v${{ env.FINAL_APP_VERSION }}-b${{ env.FINAL_VERSION_CODE }}",
-"name": "PS Shop Tracker v${{ env.FINAL_APP_VERSION }} (Build #${{ env.FINAL_VERSION_CODE }})",
-"body": "### Ban cai dat Android: PS Shop Tracker v${{ env.FINAL_APP_VERSION }}\n- Ho tro cai de cap nhat truc tiep tren dien thoai, giu nguyen phien dang nhap 14 ngay.\n- Bam vao file .apk ben duoi muc Assets de tai thang ve dien thoai Android.",
-"files": "release-out/*.apk"
-}
-}
-]
-}
-}
+  "name": "Build PS Shop Tracker APK (Rust)",
+  "on": {
+    "push": {
+      "branches": [
+        "main"
+      ],
+      "paths": [
+        "PS Shop Tracker.html",
+        "PS Shop Tracker.htm",
+        "index.html"
+      ]
+    },
+    "workflow_dispatch": {
+      "inputs": {
+        "app_version": {
+          "description": "So phien ban (VD: 1.0.2 - De trong se tu dong tang)",
+          "required": false,
+          "default": "",
+          "type": "string"
+        },
+        "build_type": {
+          "description": "Che do dong goi APK",
+          "required": true,
+          "default": "release",
+          "type": "choice",
+          "options": [
+            "release",
+            "debug"
+          ]
+        },
+        "publish_release": {
+          "description": "Phat hanh trang tai APK truc tiep tai muc Releases",
+          "required": false,
+          "default": true,
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "permissions": {
+    "contents": "write"
+  },
+  "jobs": {
+    "build-android-apk": {
+      "name": "Build & Sign APK (Rust)",
+      "runs-on": "ubuntu-22.04",
+      "steps": [
+        {
+          "name": "1. Checkout repository",
+          "uses": "actions/checkout@v4"
+        },
+        {
+          "name": "2. Khoi tao khung Rust Tauri & Cap nhat phien ban APK",
+          "env": {
+            "INPUT_VERSION": "${{ inputs.app_version }}",
+            "RUN_NUM": "${{ github.run_number }}"
+          },
+          "run": "python3 - << 'PY'\nimport json, os, pathlib\nnl = chr(10)\nrun_num = int(os.environ.get('RUN_NUM', '1'))\nraw_ver = os.environ.get('INPUT_VERSION', '').strip()\nparts = raw_ver.split('.')\napp_ver = raw_ver if (len(parts) == 3 and all(p.isdigit() for p in parts)) else f'1.0.{run_num}'\nwith open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as f:\n    f.write(f'FINAL_APP_VERSION={app_ver}' + nl)\n    f.write(f'FINAL_VERSION_CODE={run_num}' + nl)\nprint(f'Building APK v{app_ver} (build #{run_num})')\npathlib.Path('src-tauri/src').mkdir(parents=True, exist_ok=True)\npathlib.Path('src-tauri/capabilities').mkdir(parents=True, exist_ok=True)\npathlib.Path('src-tauri/icons').mkdir(parents=True, exist_ok=True)\ncargo_lines = [\n    '[package]',\n    'name = \"ps-shop-tracker\"',\n    f'version = \"{app_ver}\"',\n    'edition = \"2021\"',\n    '',\n    '[build-dependencies]',\n    'tauri-build = { version = \"2\", features = [] }',\n    '',\n    '[dependencies]',\n    'tauri = { version = \"2\", features = [] }',\n    'serde = { version = \"1\", features = [\"derive\"] }',\n    'serde_json = \"1\"',\n    '',\n    '[lib]',\n    'name = \"ps_shop_tracker_lib\"',\n    'crate-type = [\"staticlib\", \"cdylib\", \"rlib\"]'\n]\npathlib.Path('src-tauri/Cargo.toml').write_text(nl.join(cargo_lines) + nl, encoding='utf-8')\npathlib.Path('src-tauri/build.rs').write_text('fn main() { tauri_build::build() }' + nl, encoding='utf-8')\nlib_lines = [\n    '#[cfg_attr(mobile, tauri::mobile_entry_point)]',\n    'pub fn run() {',\n    '    tauri::Builder::default()',\n    '        .run(tauri::generate_context!())',\n    '        .expect(\"error while running PS Shop Tracker\");',\n    '}'\n]\npathlib.Path('src-tauri/src/lib.rs').write_text(nl.join(lib_lines) + nl, encoding='utf-8')\nmain_lines = [\n    '#![cfg_attr(not(debug_assertions), windows_subsystem = \"windows\")]',\n    'fn main() {',\n    '    ps_shop_tracker_lib::run();',\n    '}'\n]\npathlib.Path('src-tauri/src/main.rs').write_text(nl.join(main_lines) + nl, encoding='utf-8')\ntauri_conf = {\n    '$schema': 'https://schema.tauri.app/config/2',\n    'productName': 'PS Shop Tracker',\n    'version': app_ver,\n    'identifier': 'com.nhadanghoang.psshoptracker',\n    'build': {'frontendDist': '../dist-web'},\n    'app': {\n        'security': {'csp': None},\n        'windows': [{'title': 'PS Shop Tracker', 'width': 1200, 'height': 800, 'resizable': True}]\n    },\n    'bundle': {\n        'active': True,\n        'targets': 'all',\n        'icon': ['icons/32x32.png', 'icons/128x128.png', 'icons/128x128@2x.png', 'icons/icon.icns', 'icons/icon.ico']\n    }\n}\npathlib.Path('src-tauri/tauri.conf.json').write_text(json.dumps(tauri_conf, indent=2) + nl, encoding='utf-8')\ncap_conf = {\n    'identifier': 'default',\n    'description': 'Default permissions for PS Shop Tracker',\n    'windows': ['main'],\n    'permissions': ['core:default']\n}\npathlib.Path('src-tauri/capabilities/default.json').write_text(json.dumps(cap_conf, indent=2) + nl, encoding='utf-8')\nPY"
+        },
+        {
+          "name": "3. Cai thu vien he thong Linux & xu ly anh",
+          "run": "sudo apt-get update\nsudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev python3-pil"
+        },
+        {
+          "name": "4. Cai dat Java 17",
+          "uses": "actions/setup-java@v4",
+          "with": {
+            "distribution": "temurin",
+            "java-version": "17"
+          }
+        },
+        {
+          "name": "5. Cai dat Android SDK",
+          "uses": "android-actions/setup-android@v3"
+        },
+        {
+          "name": "6. Cau hinh Android NDK & SDK Platform 34",
+          "run": "yes | sdkmanager --licenses > /dev/null || true\nsdkmanager \"platforms;android-34\" \"build-tools;34.0.0\" \"ndk;26.3.11579264\"\nSDK_DIR=\"${ANDROID_HOME:-$ANDROID_SDK_ROOT}\"\nNDK_DIR=\"$SDK_DIR/ndk/26.3.11579264\"\necho \"ANDROID_HOME=$SDK_DIR\" >> \"$GITHUB_ENV\"\necho \"ANDROID_SDK_ROOT=$SDK_DIR\" >> \"$GITHUB_ENV\"\necho \"NDK_HOME=$NDK_DIR\" >> \"$GITHUB_ENV\""
+        },
+        {
+          "name": "7. Cai dat Rust & Android Targets",
+          "uses": "dtolnay/rust-toolchain@stable",
+          "with": {
+            "targets": "aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android"
+          }
+        },
+        {
+          "name": "8. Giu co dinh chu ky APK de dien thoai cai de ban cap nhat",
+          "uses": "actions/cache@v4",
+          "with": {
+            "path": "~/.android/debug.keystore",
+            "key": "ps-shop-tracker-signing-keystore-v1"
+          }
+        },
+        {
+          "name": "9. Tao chu ky APK neu chay lan dau",
+          "run": "mkdir -p ~/.android\nif [ ! -f ~/.android/debug.keystore ]; then\n  keytool -genkey -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname \"CN=PS Shop Tracker,O=PSSales,C=VN\"\nfi"
+        },
+        {
+          "name": "10. Luu dem Cargo tang toc bien dich",
+          "uses": "Swatinem/rust-cache@v2",
+          "with": {
+            "workspaces": "src-tauri -> target"
+          }
+        },
+        {
+          "name": "11. Chuan bi file HTML (PS Shop Tracker.html)",
+          "run": "rm -rf dist-web\nmkdir -p dist-web\nif [ -f \"PS Shop Tracker.html\" ]; then\n  cp -v \"PS Shop Tracker.html\" dist-web/index.html\nelif [ -f \"PS Shop Tracker.htm\" ]; then\n  cp -v \"PS Shop Tracker.htm\" dist-web/index.html\nelif [ -f \"index.html\" ]; then\n  cp -v \"index.html\" dist-web/index.html\nelif [ -f \"index (2).html\" ]; then\n  cp -v \"index (2).html\" dist-web/index.html\nelse\n  echo \"Khong tim thay file PS Shop Tracker.html o thu muc goc cua repo!\"\n  exit 1\nfi"
+        },
+        {
+          "name": "12. Tai Logo Google Drive & chuan hoa 300x300",
+          "run": "DRIVE_ID=\"1uqfp9SCU5esRsvPtEZWHgBJsmeNad_I3\"\ncurl -L \"https://drive.google.com/uc?export=download&id=${DRIVE_ID}\" -o /tmp/raw_logo || true\npython3 - << 'PY'\nfrom PIL import Image, ImageDraw\nimport os\nout_300 = 'dist-web/logo-300x300.png'\nout_tauri = 'src-tauri/icons/app-logo.png'\nloaded = False\nif os.path.exists('/tmp/raw_logo'):\n    try:\n        im = Image.open('/tmp/raw_logo').convert('RGBA')\n        side = max(im.width, im.height)\n        square = Image.new('RGBA', (side, side), (255, 255, 255, 0))\n        square.paste(im, ((side - im.width) // 2, (side - im.height) // 2), im)\n        img_300 = square.resize((300, 300), Image.Resampling.LANCZOS)\n        img_300.save(out_300, 'PNG')\n        img_300.resize((1024, 1024), Image.Resampling.LANCZOS).save(out_tauri, 'PNG')\n        loaded = True\n        print('Logo 300x300 ready!')\n    except Exception as e:\n        print('Fallback logo:', e)\nif not loaded:\n    fb = Image.new('RGBA', (300, 300), (15, 107, 115, 255))\n    draw = ImageDraw.Draw(fb)\n    draw.rounded_rectangle([20, 20, 280, 280], radius=48, outline=(133, 206, 209, 255), width=12)\n    fb.save(out_300, 'PNG')\n    fb.resize((1024, 1024), Image.Resampling.LANCZOS).save(out_tauri, 'PNG')\nPY"
+        },
+        {
+          "name": "13. Cai dat Tauri CLI v2",
+          "run": "cargo install tauri-cli --version \"^2.0.0\" --locked"
+        },
+        {
+          "name": "14. Sinh Icon & Khoi tao du an Android",
+          "run": "cargo tauri icon src-tauri/icons/app-logo.png\nif [ ! -d \"src-tauri/gen/android\" ]; then\n  cargo tauri android init --ci\nfi\ncargo tauri icon src-tauri/icons/app-logo.png"
+        },
+        {
+          "name": "15. Bien dich APK bang Rust & Ky so Android",
+          "run": "BUILD_MODE=\"${{ inputs.build_type }}\"\nif [ \"$BUILD_MODE\" = \"debug\" ]; then\n  cargo tauri android build --debug --apk --target aarch64\nelse\n  cargo tauri android build --apk --target aarch64\nfi\nmkdir -p release-out\nRAW_APK=$(find src-tauri/gen/android/app/build/outputs/apk -name \"*.apk\" | head -n 1)\nif [ -z \"$RAW_APK\" ]; then\n  echo \"Khong tim thay file APK sau khi build!\"\n  exit 1\nfi\nFINAL_APK=\"release-out/PS-Shop-Tracker-v${FINAL_APP_VERSION}.apk\"\nif echo \"$RAW_APK\" | grep -q \"unsigned\"; then\n  ZIPALIGN=$(find \"$ANDROID_HOME/build-tools\" -name zipalign | sort -V | tail -n 1)\n  APKSIGNER=$(find \"$ANDROID_HOME/build-tools\" -name apksigner | sort -V | tail -n 1)\n  \"$ZIPALIGN\" -v -p 4 \"$RAW_APK\" /tmp/aligned.apk\n  \"$APKSIGNER\" sign --ks ~/.android/debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out \"$FINAL_APK\" /tmp/aligned.apk\nelse\n  cp -v \"$RAW_APK\" \"$FINAL_APK\"\nfi\necho \"APK san sang: $FINAL_APK\""
+        },
+        {
+          "name": "16. Luu APK vao Artifacts",
+          "uses": "actions/upload-artifact@v4",
+          "with": {
+            "name": "PS-Shop-Tracker-v${{ env.FINAL_APP_VERSION }}",
+            "path": "release-out/*.apk",
+            "if-no-files-found": "error"
+          }
+        },
+        {
+          "name": "17. Phat hanh phien ban moi len Releases",
+          "if": "${{ inputs.publish_release != false && inputs.publish_release != 'false' }}",
+          "uses": "softprops/action-gh-release@v2",
+          "with": {
+            "tag_name": "v${{ env.FINAL_APP_VERSION }}-b${{ env.FINAL_VERSION_CODE }}",
+            "name": "PS Shop Tracker v${{ env.FINAL_APP_VERSION }} (Build #${{ env.FINAL_VERSION_CODE }})",
+            "body": "### Ban cai dat Android: PS Shop Tracker v${{ env.FINAL_APP_VERSION }}\n- Ho tro cai de cap nhat truc tiep tren dien thoai, giu nguyen phien dang nhap 14 ngay.\n- Bam vao file `.apk` ben duoi muc **Assets** de tai thang ve dien thoai Android.",
+            "files": "release-out/*.apk"
+          }
+        }
+      ]
+    }
+  }
 }
