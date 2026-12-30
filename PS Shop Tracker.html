@@ -1875,6 +1875,7 @@ textarea.form-control{height:auto}
           <div id="evPhotos"></div>
           <div id="evMsg" role="status" style="font-weight:600;"></div>
           <button type="button" id="evSave" onclick="saveEval()" style="min-height:48px;border:0;border-radius:12px;background:#83D7EA;color:#1B2547;font:inherit;font-weight:700;cursor:pointer;">Lưu phiếu</button>
+          <small>Khi lưu, app ghi khoảng cách từ bạn đến shop (không lưu tọa độ của bạn).</small>
         </div>
       </section>
 
@@ -2281,6 +2282,7 @@ textarea.form-control{height:auto}
       <!-- MÀN HÌNH 4: CẢNH BÁO SHOP SO THẤP & THEO DÕI XỬ LÝ (BƯỚC 5A & 5B) -->
       <section id="view-alerts" class="hidden">
         <div id="alInvest" style="margin-bottom:12px;"></div>
+        <div id="alEffect" style="margin-bottom:12px;"></div>
         <div class="page-header">
           <div>
             <h2 id="alertsMainHeading">Cảnh báo SO &amp; Theo dõi xử lý</h2>
@@ -3676,6 +3678,8 @@ textarea.form-control{height:auto}
       ['GRAY', '○ Thiếu SO/KH', function(it) { return it.so_eval.alert_level === 'GRAY'; }],
       ['NOACT', 'Đỏ/Cam chưa có phiếu', function(it) { return (it.so_eval.alert_level === 'RED' || it.so_eval.alert_level === 'ORANGE') && !it.actions.length; }],
       ['OPEN', 'Phiếu chưa xong', function(it) { return it.actions.some(function(a) { return a.trang_thai !== 'Đã xong'; }); }],
+      ['LOW', '⚠ Low performance', function(it) { return !!(it.ps_invest && it.ps_invest.avg !== null && !it.ps_invest.eligible); }],
+      ['DOWN', '↘ Giảm 2 tháng', function(it) { return isFalling(it); }],
       ['OVER', 'Quá hạn', function(it) { return it.actions.some(function(a) { return a.is_overdue; }); }]
     ];
 
@@ -4050,9 +4054,10 @@ textarea.form-control{height:auto}
         var box = 'min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;';
         return '<div data-ps="' + escapeHtml(p.ps_id) + '" data-old="' + (old ? old.diem : '') + '" data-note="' + escapeHtml(old ? old.ghi_chu : '') + '" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;margin-bottom:8px;background:#FFFFFF;border:1px solid #D9E8EA;border-radius:12px;">' +
           '<span style="flex:1;min-width:150px;"><strong>' + escapeHtml(p.ho_ten) + '</strong><br><small>' + escapeHtml(p.ps_id + ' • ' + p.shop_id) + '</small></span>' +
-          '<input inputmode="decimal" aria-label="Điểm của ' + escapeHtml(p.ho_ten) + '" placeholder="0–100" value="' + (old ? old.diem : '') + '" style="' + box + 'width:90px;">' +
-          '<input aria-label="Ghi chú cho ' + escapeHtml(p.ho_ten) + '" placeholder="Ghi chú" maxlength="300" value="' + escapeHtml(old ? old.ghi_chu : '') + '" style="' + box + 'flex:1;min-width:150px;"></div>';
+          '<label style="display:block;width:100%;font-weight:700;">Điểm (0–100)<input inputmode="decimal" aria-label="Điểm của ' + escapeHtml(p.ho_ten) + '" placeholder="Nhập điểm tại đây" value="' + (old ? old.diem : '') + '" style="' + box + 'display:block;width:100%;min-height:52px;font-size:20px;border-width:2px;border-color:#4688BD;"></label>' +
+          '<label style="display:block;width:100%;">Ghi chú (không bắt buộc)<input aria-label="Ghi chú cho ' + escapeHtml(p.ho_ten) + '" placeholder="Nhận xét thêm" maxlength="300" value="' + escapeHtml(old ? old.ghi_chu : '') + '" style="' + box + 'display:block;width:100%;"></label></div>';
       }).join('') || 'Không có PS trong phạm vi của bạn.';
+      restoreTrainingDraft();
       filterTraining();
     }
 
@@ -4068,6 +4073,15 @@ textarea.form-control{height:auto}
           entries.push({ ps_id: row.dataset.ps, diem: score, ghi_chu: inputs[1].value });
         }
       });
+      var onlyNote = Array.prototype.filter.call(document.querySelectorAll('#trList [data-ps]'), function(row) {
+        var i = row.querySelectorAll('input');
+        return !i[0].value.trim() && i[1].value.trim() && i[1].value !== row.dataset.note;
+      })[0];
+      if (onlyNote) {
+        msg.textContent = '⚠ Có PS mới nhập Ghi chú, chưa có điểm. Hãy nhập số vào ô Điểm.';
+        onlyNote.querySelector('input').focus();
+        return;
+      }
       btn.disabled = true;
       msg.textContent = 'Đang lưu...';
       try {
@@ -4080,10 +4094,10 @@ textarea.form-control{height:auto}
           entries: entries
         }]);
         if (res.unauthorized) { handleLogout(); return; }
-        if (res.ok) await loadTraining();
+        if (res.ok) { dropTrainingDraft(); await loadTraining(); }
         msg.textContent = (res.ok ? '✓ ' : '⚠ ') + res.message;
       } catch (err) {
-        msg.textContent = '⚠ ' + err.message;
+        msg.textContent = '⚠ Chưa gửi được, bản nháp đã lưu trên máy. Bấm Lưu lại khi có mạng.';
       }
       btn.disabled = false;
     }
@@ -4256,6 +4270,7 @@ textarea.form-control{height:auto}
         if (!yes) document.getElementById('evNote').value = '';
       };
       document.getElementById('evSave').disabled = !targets.length;
+      restoreEvalDraft();
     }
 
     async function saveEval() {
@@ -4265,6 +4280,9 @@ textarea.form-control{height:auto}
       document.querySelectorAll('#evFields [data-score]').forEach(function(i) { scores[i.dataset.score] = i.value.trim(); });
       var isPs = evalData.type === 'PS';
       btn.disabled = true;
+      saveEvalDraft();
+      msg.textContent = 'Đang lấy vị trí check-in...';
+      var geo = await getCheckin();
       msg.textContent = 'Đang lưu...';
       try {
         var res = await callServer('apiSaveEvaluation', [localStorage.getItem(SESSION_STORAGE_KEY), {
@@ -4274,15 +4292,16 @@ textarea.form-control{height:auto}
           trong_quay: isPs ? document.getElementById('evEmpty').value : '',
           thieu_sp: isPs ? document.getElementById('evEmpty').value : '', // một ý nghĩa, ghi cùng giá trị
           ghi_chu: document.getElementById('evNote').value,
-          photos: photoStore.ev
+          photos: photoStore.ev,
+          geo: geo
         }]);
         if (res.unauthorized) { handleLogout(); return; }
-        if (res.ok) fillEvalTargets();
+        if (res.ok) { dropEvalDraft(); fillEvalTargets(); }
         else btn.disabled = false;
         msg.textContent = (res.ok ? '✓ ' : '⚠ ') + res.message;
       } catch (err) {
         btn.disabled = false;
-        msg.textContent = '⚠ ' + err.message;
+        msg.textContent = '⚠ Chưa gửi được, bản nháp đã lưu trên máy. Bấm Lưu lại khi có mạng. (' + err.message + ')';
       }
     }
 
@@ -4345,7 +4364,7 @@ textarea.form-control{height:auto}
               return '<div style="border-top:1px solid #EEF5F6;padding:8px 0;font-size:13px;"><div><strong>' + e.tong_diem + '%</strong> • ' + escapeHtml(e.thoi_gian.slice(0, 16) + ' • ' + e.ten_shop) + '</div><div>' +
                 labels.map(function(c) { return c[1] + ': ' + e[c[0]] + '%'; }).join(' · ') +
                 (e.loai === 'PS' ? ' · Trống quầy/thiếu SP: ' + (e.trong_quay === 'Có' || e.thieu_sp === 'Có' ? 'Có' : 'Không') : '') +
-                '</div><div style="color:#55607F;">Người chấm: ' + escapeHtml(e.nguoi_cham) + (e.ghi_chu ? ' • ' + escapeHtml(e.ghi_chu) : '') + '</div>' + photoButton('eval', e.eval_id, e.so_anh) + '</div>';
+                '</div><div style="color:#55607F;">Người chấm: ' + escapeHtml(e.nguoi_cham) + escapeHtml(checkinText(e)) + (e.ghi_chu ? ' • ' + escapeHtml(e.ghi_chu) : '') + '</div>' + photoButton('eval', e.eval_id, e.so_anh) + '</div>';
             }).join('') + '</details>';
         }).join('');
       document.getElementById('evSummary').innerHTML = html || 'Chưa có phiếu chấm trong tháng này.';
@@ -4356,10 +4375,97 @@ textarea.form-control{height:auto}
       return (Math.round(v / 100000) / 10).toLocaleString('vi-VN') + ' triệu';
     }
 
+    // ===== BƯỚC 24A: XU HƯỚNG SO =====
+    function monthIndex(m) { return Number(m.slice(0, 4)) * 12 + Number(m.slice(5, 7)); }
+
+    // Giảm 2 tháng liên tiếp: 3 tháng liền nhau và tháng sau thấp hơn tháng trước
+    function isFalling(it) {
+      var x = historyUpTo(it).slice(-3);
+      return x.length === 3 && monthIndex(x[2].m) - monthIndex(x[0].m) === 2 && x[0].v > x[1].v && x[1].v > x[2].v;
+    }
+
+    function historyUpTo(it) {
+      var last = alertsCache ? alertsCache.activeMonth : '9999-12';
+      return (it.so_history || []).filter(function(p) { return p.m <= last; });
+    }
+
+    function trendHtml(it) {
+      var x = historyUpTo(it).slice(-6);
+      if (x.length < 2) return '';
+      var max = Math.max.apply(null, x.map(function(p) { return p.v; })) || 1;
+      return '<div style="margin-top:12px;"><strong>Xu hướng SO (triệu)</strong>' +
+        (isFalling(it) ? ' <span style="color:var(--red);font-weight:700;">↘ Giảm 2 tháng liên tiếp</span>' : '') +
+        '<div style="display:flex;align-items:flex-end;gap:8px;margin-top:8px;">' + x.map(function(p) {
+          return '<div style="flex:1;min-width:0;text-align:center;font-size:11px;"><div>' + Math.round(p.v / 1000000) + '</div><div style="height:' + Math.max(4, Math.round(p.v / max * 56)) + 'px;background:var(--teal);border-radius:6px 6px 2px 2px;"></div><div>T' + Number(p.m.slice(5)) + '</div></div>';
+        }).join('') + '</div></div>';
+    }
+
+    // ===== BƯỚC 24B: SO TRƯỚC VÀ SAU PHIẾU KTSP / FB =====
+    // Trước: tháng đã kết thúc gần nhất trước tháng hoàn thành. Sau: trung bình 1–2 tháng kế tiếp.
+    function ticketEffect(it, a) {
+      if (a.trang_thai !== 'Đã xong') return { note: 'Phiếu chưa xong' };
+      var m = String(a.ngay_cap_nhat || '').match(/(\d{4})-(\d{2})/);
+      var done = m ? m[1] + '-' + m[2] : String(a.thang || '');
+      if (!/^\d{4}-\d{2}$/.test(done)) return { note: 'Không rõ tháng hoàn thành' };
+      var hist = it.so_history || [];
+      var before = hist.filter(function(p) { return p.m < done; }).pop();
+      var after = hist.filter(function(p) { var k = monthIndex(p.m) - monthIndex(done); return k === 1 || k === 2; });
+      if (!before || !before.v) return { note: 'Thiếu SO trước phiếu' };
+      if (!after.length) return { note: 'Chờ SO các tháng sau ' + done };
+      var avg = after.reduce(function(t, p) { return t + p.v; }, 0) / after.length;
+      return { before: before.v, after: avg, months: after.length, pct: Math.round((avg - before.v) / before.v * 1000) / 10 };
+    }
+
+    function effectText(e) {
+      if (e.note) return '<span style="color:var(--text-secondary);">' + escapeHtml(e.note) + '</span>';
+      return '<strong style="color:' + (e.pct >= 0 ? 'var(--green)' : 'var(--red)') + ';">' + (e.pct >= 0 ? '▲ +' : '▼ ') + e.pct + '%</strong> (' +
+        Math.round(e.before / 1000000) + ' → ' + Math.round(e.after / 1000000) + ' triệu, ' + e.months + ' tháng sau)';
+    }
+
+    function salesTickets(it) {
+      // Phiếu đang mở của kỳ này + phiếu đã xong của mọi kỳ
+      if (!it.done_tickets) return (it.actions || []).filter(function(a) { return a.loai === 'KTSP' || a.loai === 'FB'; });
+      return (it.actions || []).filter(function(a) { return (a.loai === 'KTSP' || a.loai === 'FB') && a.trang_thai !== 'Đã xong'; }).concat(it.done_tickets);
+    }
+
+    function effectHtml(it) {
+      var list = salesTickets(it);
+      if (!list.length || !alertsCache.permissions.canViewPS) return '';
+      return '<div style="margin-top:12px;"><strong>Hiệu quả sau xử lý</strong>' + list.map(function(a) {
+        return '<div style="font-size:13px;padding:4px 0;">' + escapeHtml(a.loai) + ': ' + effectText(ticketEffect(it, a)) + '</div>';
+      }).join('') + '</div>';
+    }
+
+    function renderEffect() {
+      var box = document.getElementById('alEffect');
+      var d = alertsCache;
+      var rows = [];
+      if (d && d.permissions.canViewPS) d.items.forEach(function(it) {
+        salesTickets(it).forEach(function(a) { if (a.trang_thai === 'Đã xong') rows.push({ it: it, type: a.loai, e: ticketEffect(it, a) }); });
+      });
+      if (!d || !d.permissions.canViewPS) { box.innerHTML = ''; return; }
+      var summary = ['KTSP', 'FB'].map(function(type) {
+        var all = rows.filter(function(r) { return r.type === type; });
+        var m = all.filter(function(r) { return !r.e.note; });
+        var up = m.filter(function(r) { return r.e.pct > 0; }).length;
+        var mean = m.length ? Math.round(m.reduce(function(t, r) { return t + r.e.pct; }, 0) / m.length * 10) / 10 : null;
+        return '<div style="padding:4px 0;"><strong>' + type + '</strong>: ' + (m.length ? up + '/' + m.length + ' shop tăng SO, trung bình ' + (mean >= 0 ? '+' : '') + mean + '%' : 'chưa đủ dữ liệu để đo') +
+          ' <small>(' + all.length + ' phiếu đã xong)</small></div>';
+      }).join('');
+      var open = box.querySelector('details[open]') ? ' open' : '';
+      box.innerHTML = '<div class="card"><div class="card-title"><span>Hiệu quả sau xử lý</span></div>' + summary +
+        '<small>So SO trước và sau phiếu; SO còn chịu ảnh hưởng của mùa vụ, khuyến mãi.</small>' +
+        (rows.length ? '<details' + open + '><summary style="min-height:44px;cursor:pointer;">Xem từng phiếu (tối đa 30)</summary>' + rows.slice(0, 30).map(function(r) {
+          return '<button type="button" data-shop="' + escapeHtml(r.it.shop_id) + '" style="display:block;width:100%;text-align:left;min-height:48px;margin-bottom:8px;padding:8px 12px;border:1px solid var(--border-color);border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer;">' +
+            escapeHtml(r.type + ' • ' + r.it.ten_shop) + '<br><small>' + effectText(r.e) + '</small></button>';
+        }).join('') + '</details>' : '') + '</div>';
+      box.querySelectorAll('[data-shop]').forEach(function(b) { b.onclick = function() { openSoAlertDetailModal(b.dataset.shop); }; });
+    }
+
     function investHtml(p) {
       var text = p.avg === null
         ? '○ Chưa đủ 3 tháng dữ liệu (' + p.count + '/3)'
-        : (p.eligible ? '✓ Đạt mức đầu tư PS' : '✕ Chưa đạt mức đầu tư PS') + ' • TB ' + formatTrieu(p.avg) + '/tháng';
+        : (p.eligible ? '✓ Trên mức đầu tư' : '⚠ Low performance') + ' • TB ' + formatTrieu(p.avg) + '/tháng';
       return '<strong style="color:' + (p.eligible ? '#23845A' : '#55607F') + ';">' + text + '</strong><br><small>Kỳ ' + p.months[0] + ' đến ' + p.months[2] + ' • Tối thiểu ' + formatTrieu(p.min) + '</small>';
     }
 
@@ -4369,10 +4475,10 @@ textarea.form-control{height:auto}
       if (!items.length) { box.innerHTML = ''; return; }
       var open = {};
       box.querySelectorAll('details[open]').forEach(function(el) { open[el.dataset.key] = true; });
-      var groups = [['yes', '✓ Đạt mức đầu tư PS', function(p) { return p.eligible; }],
-        ['no', '✕ Chưa đạt', function(p) { return p.avg !== null && !p.eligible; }],
+      var groups = [['yes', '✓ Trên mức đầu tư', function(p) { return p.eligible; }],
+        ['no', '⚠ Low performance', function(p) { return p.avg !== null && !p.eligible; }],
         ['na', '○ Chưa đủ 3 tháng', function(p) { return p.avg === null; }]];
-      box.innerHTML = '<div class="card"><div class="card-title"><span>SO trung bình 3 tháng & đầu tư PS</span></div>' + groups.map(function(g) {
+      box.innerHTML = '<div class="card"><div class="card-title"><span>SO trung bình 3 tháng</span></div>' + groups.map(function(g) {
         var rows = items.filter(function(it) { return g[2](it.ps_invest); });
         return '<details data-key="' + g[0] + '"' + (open[g[0]] ? ' open' : '') + '><summary style="cursor:pointer;min-height:44px;"><strong>' + g[1] + ': ' + rows.length + ' shop</strong></summary>' +
           rows.map(function(it) {
@@ -4381,6 +4487,106 @@ textarea.form-control{height:auto}
       }).join('') + '</div>';
       box.querySelectorAll('[data-shop]').forEach(function(b) { b.onclick = function() { openSoAlertDetailModal(b.dataset.shop); }; });
     }
+
+    // ===== BƯỚC 24C: CHECK-IN =====
+    function getCheckin() {
+      return new Promise(function(resolve) {
+        if (!navigator.geolocation) { resolve(null); return; }
+        var timer = setTimeout(function() { resolve(null); }, 9000);
+        navigator.geolocation.getCurrentPosition(function(p) {
+          clearTimeout(timer);
+          resolve({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy });
+        }, function() { clearTimeout(timer); resolve(null); }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+      });
+    }
+
+    function checkinText(e) {
+      if (e.khoang_cach_m === '' || e.khoang_cach_m === undefined) return ' • Không có vị trí';
+      var near = e.khoang_cach_m <= 300 + Math.min(e.do_chinh_xac_m || 0, 200);
+      return near ? ' • ✓ Tại shop' : ' • ⚠ Cách shop ' + (e.khoang_cach_m < 1000 ? e.khoang_cach_m + ' m' : Math.round(e.khoang_cach_m / 100) / 10 + ' km');
+    }
+
+    // ===== BƯỚC 24D: BẢN NHÁP TRÊN MÁY (riêng cho từng tài khoản) =====
+    function draftStore(kind, change) {
+      var key = 'draft:' + kind + ':' + (currentProfile ? currentProfile.user.email : '');
+      try {
+        var all = JSON.parse(localStorage.getItem(key) || '{}');
+        if (change) { change(all); localStorage.setItem(key, JSON.stringify(all)); }
+        return all;
+      } catch (e) { return {}; }
+    }
+
+    function evalDraftKey() {
+      return document.getElementById('evShop').value;
+    }
+
+    function saveEvalDraft() {
+      var id = evalDraftKey();
+      if (!id || !evalData) return;
+      var scores = {};
+      document.querySelectorAll('#evFields [data-score]').forEach(function(i) { if (i.value) scores[i.dataset.score] = i.value; });
+      var empty = document.getElementById('evEmpty');
+      var d = { target: document.getElementById('evTarget').value, scores: scores, empty: empty ? empty.value : '', note: document.getElementById('evNote').value };
+      var has = Object.keys(scores).length || d.empty || d.note;
+      draftStore('eval', function(all) { if (has) all[id] = d; else delete all[id]; });
+    }
+
+    function restoreEvalDraft() {
+      var d = draftStore('eval')[evalDraftKey()];
+      if (!d) return;
+      var target = document.getElementById('evTarget');
+      if (Array.prototype.some.call(target.options, function(o) { return o.value === d.target; })) target.value = d.target;
+      document.querySelectorAll('#evFields [data-score]').forEach(function(i) { i.value = d.scores[i.dataset.score] || ''; });
+      var empty = document.getElementById('evEmpty');
+      if (empty && d.empty) { empty.value = d.empty; if (empty.onchange) empty.onchange(); }
+      document.getElementById('evNote').value = d.note || '';
+      document.getElementById('evMsg').textContent = 'Đã khôi phục bản nháp chưa gửi (ảnh cần chụp lại).';
+    }
+
+    function dropEvalDraft() {
+      var id = evalDraftKey();
+      draftStore('eval', function(all) { delete all[id]; });
+    }
+
+    function trainingDraftKey() {
+      var type = document.getElementById('trType').value;
+      return [document.getElementById('trMonth').value, type, type === 'Test trên lớp' ? document.getElementById('trName').value.trim().toLowerCase() : ''].join('|');
+    }
+
+    function saveTrainingDraft(row) {
+      var inputs = row.querySelectorAll('input');
+      var key = trainingDraftKey();
+      draftStore('train', function(all) {
+        var group = all[key] = all[key] || {};
+        if (inputs[0].value === row.dataset.old && inputs[1].value === row.dataset.note) delete group[row.dataset.ps];
+        else group[row.dataset.ps] = [inputs[0].value, inputs[1].value];
+      });
+    }
+
+    function restoreTrainingDraft() {
+      var group = draftStore('train')[trainingDraftKey()] || {};
+      document.querySelectorAll('#trList [data-ps]').forEach(function(row) {
+        var d = group[row.dataset.ps];
+        if (!d) return;
+        var inputs = row.querySelectorAll('input');
+        inputs[0].value = d[0];
+        inputs[1].value = d[1];
+      });
+    }
+
+    function dropTrainingDraft() {
+      var key = trainingDraftKey();
+      draftStore('train', function(all) { delete all[key]; });
+    }
+
+    document.addEventListener('input', function(e) {
+      if (e.target.closest('#evFields') || e.target.id === 'evNote') saveEvalDraft();
+      var row = e.target.closest('#trList [data-ps]');
+      if (row) saveTrainingDraft(row);
+    });
+    document.addEventListener('change', function(e) {
+      if (e.target.id === 'evEmpty' || e.target.id === 'evTarget') saveEvalDraft();
+    });
 
     function activateNav(navId, fullLabel) {
       activeNavId = navId;
@@ -4498,6 +4704,7 @@ textarea.form-control{height:auto}
         renderOverview();
         renderRegions();
         renderInvest();
+        renderEffect();
       } catch (err) {
         showAlert('alertsAlertBox', 'error', err.message);
       }
@@ -5062,7 +5269,7 @@ textarea.form-control{height:auto}
         });
       }
 
-      document.getElementById('alertModalInvest').innerHTML = item.ps_invest ? investHtml(item.ps_invest) : '';
+      document.getElementById('alertModalInvest').innerHTML = (item.ps_invest ? investHtml(item.ps_invest) : '') + trendHtml(item) + effectHtml(item);
       if (perms.canViewPS) showScores('alertModalScores', item.ps_members || [], '');
       else document.getElementById('alertModalScores').innerHTML = '';
       document.getElementById('soAlertDetailModal').classList.remove('hidden');
@@ -7190,6 +7397,7 @@ textarea.form-control{height:auto}
         var targetRec = shopRec.targets.filter(function(t) { return t.id === args[1].target_id; })[0];
         var record = { thoi_gian: new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }), loai: evCtx.type, shop_id: shopRec.shop_id, ten_shop: shopRec.ten_shop,
           doi_tuong: targetRec.id, ten_doi_tuong: targetRec.name, nguoi_cham: String(args[0]).replace('MOCK_', ''), tong_diem: Math.round(avg * 10) / 10,
+          khoang_cach_m: args[1].geo ? 120 : '', do_chinh_xac_m: 20,
           ghi_chu: args[1].ghi_chu, trong_quay: args[1].trong_quay, thieu_sp: args[1].thieu_sp };
         Object.keys(args[1].scores).forEach(function(k) { record[k] = Number(String(args[1].scores[k]).replace(',', '.')); });
         (window.__mockEvals = window.__mockEvals || []).push(record);
@@ -7938,6 +8146,7 @@ textarea.form-control{height:auto}
             ps_members: membersA,
             thang: actMonth,
             so_eval: evObj,
+            so_history: (function(n) { return [0, 1, 2].map(function(i) { return { m: '2026-' + (i === 0 ? '09' : i === 1 ? '10' : '11'), v: 400000000 + (n % 2 ? -1 : 1) * i * 40000000 }; }); })(Number(s.shop_id.slice(2))),
             ps_invest: scA.perms.canViewPS ? (function(n) {
               var avg = n % 4 === 0 ? null : 250000000 + (n % 4) * 70000000;
               return { months: ['2026-09', '2026-10', '2026-11'], count: avg === null ? 2 : 3, avg: avg, min: 350000000, eligible: avg !== null && avg >= 350000000 };
@@ -8419,6 +8628,27 @@ textarea.form-control{height:auto}
       c.appendChild(acts(it));});
   }).observe(el('view-alerts'),{childList:true,subtree:true});
 })();
+</script>
+<script id="webview-maps">
+// Trong WebView/Zalo, link Google Maps bị lỗi intent:// nên mở bản đồ nhúng ngay trong app
+document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a[href*="google.com/maps"]');
+  if(!a||!isInAppBrowser()) return;
+  e.preventDefault(); e.stopPropagation();
+  var u=new URL(a.href), q=u.searchParams.get('destination')||u.searchParams.get('query')||'';
+  var box=document.createElement('div');
+  box.setAttribute('role','dialog'); box.setAttribute('aria-label','Bản đồ');
+  box.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(10,20,40,.6);display:flex;align-items:center;padding:12px;';
+  box.innerHTML='<div style="width:100%;background:#fff;color:#1B2547;border-radius:20px;padding:12px;">'+
+    '<iframe title="Bản đồ điểm bán" sandbox="allow-scripts allow-same-origin" style="width:100%;height:60vh;border:0;border-radius:12px;"></iframe>'+
+    '<p data-q style="font-size:13px;margin:8px 0;word-break:break-word;user-select:all;"></p>'+
+    '<p style="font-size:12px;margin:0 0 8px;">Cần chỉ đường: chép dòng trên rồi dán vào app Google Maps.</p>'+
+    '<button type="button" style="width:100%;min-height:48px;border:0;border-radius:14px;background:#304B8E;color:#fff;font:inherit;">Đóng</button></div>';
+  box.querySelector('iframe').src='https://maps.google.com/maps?z=16&output=embed&q='+encodeURIComponent(q);
+  box.querySelector('[data-q]').textContent=q;
+  box.querySelector('button').onclick=function(){box.remove();};
+  document.body.appendChild(box);
+},true);
 </script>
 </body>
 </html>
