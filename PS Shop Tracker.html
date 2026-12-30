@@ -1519,6 +1519,15 @@ textarea.form-control{height:auto}
 .sk{height:96px;border-radius:16px;background:var(--border-color);animation:sk 1s ease-in-out infinite alternate}
 @keyframes sk{to{opacity:.45}}
 </style>
+<style id="ui-shop-detail">
+.sd-tabs{display:flex;gap:6px;background:var(--bg-app);border-radius:14px;padding:4px;margin-bottom:12px}
+.sd-tabs button{flex:1;min-height:44px;border:0;border-radius:10px;background:none;color:var(--text-secondary);font-family:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.sd-tabs button[aria-selected="true"]{background:var(--bg-card);color:var(--text-primary);box-shadow:0 2px 8px rgba(48,75,142,.18)}
+.sd-item{border:1px solid var(--border-color);border-radius:14px;padding:12px;margin-bottom:8px;font-size:13.5px;color:var(--text-primary)}
+.sd-item small,.sd-empty{display:block;color:var(--text-secondary);font-size:12.5px}
+.sd-empty{padding:12px 2px}
+.sd-map{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px;border-radius:12px;background:var(--aqua-subtle);color:var(--text-primary);font-weight:700;text-decoration:none}
+</style>
 </head>
 <body>
 
@@ -3866,7 +3875,7 @@ textarea.form-control{height:auto}
         '<div style="font-size:13px;margin:4px 0;">' + escapeHtml(it.dia_chi || '') + (km === Infinity ? '' : ' • cách bạn ' + distanceText(km)) + '</div>' +
         (c ? '' : '<div style="font-size:13px;color:#C93C37;">Shop này chưa có tọa độ hợp lệ, không tính được khoảng cách.</div>') +
         getAlertBadgeHtml(it.so_eval.alert_level) + '<div><button type="button" data-map style="' + btn + '">Xem bản đồ</button>' +
-        (isInAppBrowser() ? '' : '<a target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" style="' + btn + '" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query) + '">Mở Google Maps</a>') +
+        '<a target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" style="' + btn + 'line-height:44px;text-decoration:none;font-weight:700;" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(query) + '&query=' + encodeURIComponent(query) + '">🧭 Chỉ đường</a>' +
         '</div><div data-frame></div></div>';
       box.querySelector('[data-map]').onclick = function() {
         var frame = box.querySelector('[data-frame]');
@@ -7403,6 +7412,25 @@ textarea.form-control{height:auto}
         (window.__mockEvals = window.__mockEvals || []).push(record);
         return { ok: true, message: 'Đã lưu phiếu (Preview). Điểm trung bình: ' + Math.round(avg * 10) / 10 + '%.' };
       }
+      if (fnName === 'apiGetShopDetail') {
+        var al = mockServerRouter('apiGetSoAlertsData', [args[0], '']);
+        var found = al.ok && al.items.filter(function(x) { return x.shop_id === args[1]; })[0];
+        if (!found) return { ok: false, message: 'Điểm bán nằm ngoài phạm vi của bạn.' };
+        var members = al.permissions.canViewPS ? (found.ps_members || []) : [];
+        return { ok: true, so_history: (found.so_history || []).slice(-6), hasCourseSheet: true,
+          actions: (found.actions || []).map(function(a) { return { thang: a.thang, loai: a.loai, trang_thai: a.trang_thai, han_xu_ly: a.han_xu_ly, ghi_chu: a.ghi_chu, nguoi_phu_trach: a.ten_nguoi_phu_trach, nguoi_tao: a.ten_nguoi_tao }; }),
+          ps: members.map(function(p) { return { ps_id: p.ps_id, ho_ten: p.ho_ten, courses: [],
+            scores: (window.__mockScores || []).filter(function(s) { return s.ps_id === p.ps_id; }) }; }) };
+      }
+      if (fnName === 'apiGetCourseOverview') {
+        var mail = String(args[0] || '').replace('MOCK_', '');
+        mockServerRouter('apiGetSessionProfile', [args[0]]);
+        var list = window.__mockTrainingScope(mail);
+        if (!list) return { ok: false, message: 'Chỉ Admin và Trainer được xem mục Đào tạo.' };
+        return { ok: true, ps: list.map(function(p, i) { return { ps_id: p.ps_id, ho_ten: p.ho_ten, shop_id: p.shop_id, ten_shop: '',
+          courses: i % 2 ? [] : [{ ten_khoa: 'Lineup AV', ngay_hoc: '2026-12-15', trang_thai: 'Đã học', ghi_chu: '' }],
+          scores: (window.__mockScores || []).filter(function(s) { return s.ps_id === p.ps_id; }) }; }) };
+      }
       if (fnName === 'apiGetPsScores') {
         var allowedPs = window.__mockViewPs(String(args[0] || '').replace('MOCK_', ''));
         return { ok: true, scores: (window.__mockScores || []).filter(function(s) { return allowedPs.indexOf(s.ps_id) >= 0 && args[1].indexOf(s.ps_id) >= 0; })
@@ -8649,6 +8677,107 @@ document.addEventListener('click',function(e){
   box.querySelector('button').onclick=function(){box.remove();};
   document.body.appendChild(box);
 },true);
+</script>
+<script id="ui-shop-detail-js">
+(function(){
+  function el(i){return document.getElementById(i);}
+  var grid=el('modalShopMetaGrid'), parent=grid.parentNode, current='';
+  var tabs=document.createElement('div'); tabs.className='sd-tabs'; tabs.setAttribute('role','tablist');
+  var panes=['Tổng quan','Phiếu đã giao','Đào tạo PS'].map(function(name,i){
+    var b=document.createElement('button'); b.type='button'; b.setAttribute('role','tab'); b.textContent=name; b.onclick=function(){show(i);}; tabs.appendChild(b);
+    var p=document.createElement('div'); p.setAttribute('role','tabpanel'); return p;
+  });
+  parent.insertBefore(tabs,grid);
+  panes.forEach(function(p){parent.insertBefore(p,grid);});
+  var extra=document.createElement('div');
+  panes[0].appendChild(grid); panes[0].appendChild(el('modalPsSection')); panes[0].appendChild(extra);
+  function show(i){panes.forEach(function(p,j){p.classList.toggle('hidden',i!==j); tabs.children[j].setAttribute('aria-selected',i===j);});}
+  function note(t){return '<p class="sd-empty">'+escapeHtml(t)+'</p>';}
+  function item(title,lines){return '<div class="sd-item"><strong>'+escapeHtml(title)+'</strong>'+lines.filter(Boolean).map(function(l){return '<small>'+escapeHtml(l)+'</small>';}).join('')+'</div>';}
+
+  var open=window.openShopDetailModal;
+  window.openShopDetailModal=async function(shopId){
+    open(shopId);
+    var shop=directoryCache&&directoryCache.shops.filter(function(s){return s.shop_id===shopId;})[0];
+    if(!shop) return;
+    current=shopId; show(0);
+    var canPS=directoryCache.permissions.canViewPS;
+    tabs.children[2].classList.toggle('hidden',!canPS);
+    var c=shopCoords(shop), dest=c?c.lat+','+c.lng:[shop.ten_shop,shop.dia_chi].filter(Boolean).join(', ');
+    var map='<a class="sd-map" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(dest)+'">🧭 Chỉ đường đến shop</a>';
+    extra.innerHTML=map;
+    panes[1].innerHTML=panes[2].innerHTML=note('Đang tải...');
+    var res;
+    try{res=await callServer('apiGetShopDetail',[localStorage.getItem(SESSION_STORAGE_KEY),shopId]);}
+    catch(e){res={ok:false,message:e.message};}
+    if(current!==shopId) return;
+    if(res.unauthorized){handleLogout(); return;}
+    if(!res.ok){panes[1].innerHTML=panes[2].innerHTML=note('Chưa tải được: '+(res.message||'lỗi kết nối')); return;}
+    extra.innerHTML=trendHtml({so_history:res.so_history})+map;
+    panes[1].innerHTML=res.actions.map(function(a){
+      return item(a.loai+' • '+a.trang_thai,['Kỳ '+a.thang+(a.han_xu_ly?' • Hạn '+a.han_xu_ly:''),'Phụ trách: '+a.nguoi_phu_trach+' • Người giao: '+a.nguoi_tao,a.ghi_chu]);
+    }).join('')||note('Chưa có phiếu nào trong phạm vi bạn được xem.');
+    panes[2].innerHTML=res.ps.map(function(p){
+      return '<h4 style="margin:12px 0 8px;color:var(--text-primary)">'+escapeHtml(p.ho_ten+' ('+p.ps_id+')')+'</h4>'+
+        '<strong style="font-size:13px">Khóa đã học</strong>'+(p.courses.map(function(k){return item(k.ten_khoa,[[k.ngay_hoc,k.trang_thai].filter(Boolean).join(' • '),k.ghi_chu]);}).join('')||note('Chưa có dữ liệu khóa học.'))+
+        '<strong style="font-size:13px">Điểm gần đây</strong>'+(p.scores.map(function(s){return item(s.ten_bai+': '+s.diem+'%',['Tháng '+s.thang]);}).join('')||note('Chưa có điểm.'));
+    }).join('')||note('Shop chưa có PS trong phạm vi của bạn.');
+  };
+})();
+</script>
+<script id="ui-courses-js">
+(function(){
+  var view=document.getElementById('view-training'), box=document.createElement('div'), data=null, shown=30;
+  Array.prototype.forEach.call(view.children,function(c){c.style.display='none';});
+  box.innerHTML='<div class="page-header"><h2>Đào tạo PS</h2></div><div class="stats-grid" id="coSum" style="grid-template-columns:repeat(3,1fr);gap:8px"></div>'+
+    '<div class="card"><label class="form-label" for="coCourse">Khóa đào tạo</label><select id="coCourse" class="form-control"></select>'+
+    '<label class="form-label" for="coState" style="margin-top:10px">Tình trạng</label><select id="coState" class="form-control"><option value="">Tất cả PS</option><option value="yes">Đã tham gia</option><option value="no">Chưa tham gia</option></select>'+
+    '<input id="coText" class="form-control" style="margin-top:10px" placeholder="Tìm mã PS, tên, shop" aria-label="Tìm PS"></div><p id="coCount" class="upd" style="margin-top:12px"></p><div id="coList"></div>';
+  view.appendChild(box);
+  function el(i){return document.getElementById(i);}
+  // Trạng thái có chữ chưa/vắng/hủy/đăng ký thì không tính là đã tham gia
+  function joined(c){return !/chưa|vắng|hủy|huỷ|đăng ký/i.test(c.trang_thai.normalize('NFC'));}
+  function took(p,name){return p.courses.some(function(c){return joined(c)&&(!name||c.ten_khoa===name);});}
+  function stat(t,v){return '<div class="stat-card"><div>'+t+'</div><div class="stat-value">'+v+'</div></div>';}
+  function render(){
+    var course=el('coCourse').value, state=el('coState').value, q=fdNorm(el('coText').value.trim());
+    var yes=data.filter(function(p){return took(p,course);}).length;
+    el('coSum').innerHTML=stat('PS quản lý',data.length)+stat('Đã tham gia',yes)+stat('Chưa tham gia',data.length-yes);
+    var rows=data.filter(function(p){return (!state||took(p,course)===(state==='yes'))&&(!q||fdNorm([p.ps_id,p.ho_ten,p.shop_id,p.ten_shop].join(' ')).indexOf(q)>=0);});
+    el('coCount').textContent=rows.length+' PS phù hợp';
+    el('coList').innerHTML=rows.slice(0,shown).map(function(p){
+      var n=p.courses.filter(joined).length;
+      return '<details class="card" style="margin-bottom:8px"><summary style="cursor:pointer;min-height:44px"><strong>'+escapeHtml(p.ho_ten)+'</strong> • '+n+' khóa<br><small>'+escapeHtml([p.ps_id,p.shop_id,p.ten_shop].filter(Boolean).join(' • '))+'</small></summary>'+
+        '<p style="margin:10px 0 4px"><strong>Khóa học</strong></p>'+(p.courses.map(function(c){return '<p style="margin:4px 0">'+escapeHtml([c.ten_khoa,c.ngay_hoc,c.trang_thai,c.ghi_chu].filter(Boolean).join(' • '))+'</p>';}).join('')||'<p>Chưa có dữ liệu.</p>')+
+        '<p style="margin:10px 0 4px"><strong>Kết quả</strong></p>'+(p.scores.map(function(s){return '<p style="margin:4px 0">'+escapeHtml(s.ten_bai+': '+s.diem+'% • tháng '+s.thang)+'</p>';}).join('')||'<p>Chưa có điểm.</p>')+'</details>';
+    }).join('');
+    if(rows.length>shown){var m=document.createElement('button'); m.type='button'; m.className='btn-soft'; m.textContent='Xem thêm ('+(rows.length-shown)+')'; m.style.minHeight='48px'; m.onclick=function(){shown+=30; render();}; el('coList').appendChild(m);}
+  }
+  ['coCourse','coState','coText'].forEach(function(i){el(i).addEventListener(i==='coText'?'input':'change',function(){shown=30; if(data) render();});});
+  window.loadTraining=async function(){
+    el('coList').textContent='Đang tải...'; data=null;
+    var res;
+    try{res=await callServer('apiGetCourseOverview',[localStorage.getItem(SESSION_STORAGE_KEY)]);}catch(e){res={ok:false,message:e.message};}
+    if(res.unauthorized){handleLogout(); return;}
+    if(!res.ok){el('coSum').innerHTML=''; el('coCount').textContent=''; el('coList').textContent=res.message; return;}
+    data=res.ps;
+    var names={}; data.forEach(function(p){p.courses.forEach(function(c){if(c.ten_khoa) names[c.ten_khoa]=1;});});
+    el('coCourse').innerHTML='<option value="">Bất kỳ khóa nào</option>'+Object.keys(names).sort().map(function(n){return '<option>'+escapeHtml(n)+'</option>';}).join('');
+    render();
+  };
+})();
+</script>
+<script id="ui-trainer-label">
+(function(){
+  var render=window.renderNavigationMenus;
+  var title=document.querySelector('#view-alerts h2'), original=title&&title.textContent;
+  window.renderNavigationMenus=function(items){
+    var trainer=!!(currentProfile&&currentProfile.user&&currentProfile.user.vai_tro==='Trainer');
+    if(title) title.textContent=trainer?'Hỗ trợ KTSP':original;
+    if(trainer) items=items.map(function(it){return it.id==='alerts'?Object.assign({},it,{label:'KTSP',fullLabel:'Hỗ trợ KTSP'}):it;});
+    return render.apply(this,[items].concat(Array.prototype.slice.call(arguments,1)));
+  };
+})();
 </script>
 </body>
 </html>
