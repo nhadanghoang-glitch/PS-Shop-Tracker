@@ -127,6 +127,13 @@ jobs:
             '    return window;',
             '  };',
             '  document.addEventListener("click", function (e) {',
+            '    var m = e.target && e.target.closest ? e.target.closest(\'a[href*="google.com/maps"]\') : null;',
+            '    if (m) {',
+            '      e.preventDefault();',
+            '      var q = new URL(m.href).searchParams.get("query") || "";',
+            '      window.prompt("PS_OPEN_MAPS", "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(q));',
+            '      return;',
+            '    }',
             '    var a = e.target && e.target.closest ? e.target.closest("a[target=_blank]") : null;',
             '    if (a && a.getAttribute("href")) { e.preventDefault(); window.location.href = a.getAttribute("href"); }',
             '  }, true);',
@@ -222,6 +229,7 @@ jobs:
 
           import android.app.Activity
           import android.app.Dialog
+          import android.content.Intent
           import android.graphics.Color
           import android.net.Uri
           import android.os.Bundle
@@ -328,8 +336,24 @@ jobs:
               base?.onJsAlert(view, url, message, result) ?: super.onJsAlert(view, url, message, result)
             override fun onJsConfirm(view: WebView?, url: String?, message: String?, result: JsResult?): Boolean =
               base?.onJsConfirm(view, url, message, result) ?: super.onJsConfirm(view, url, message, result)
-            override fun onJsPrompt(view: WebView?, url: String?, message: String?, defaultValue: String?, result: JsPromptResult?): Boolean =
-              base?.onJsPrompt(view, url, message, defaultValue, result) ?: super.onJsPrompt(view, url, message, defaultValue, result)
+            override fun onJsPrompt(view: WebView?, url: String?, message: String?, defaultValue: String?, result: JsPromptResult?): Boolean {
+              if (message == "PS_OPEN_MAPS" && defaultValue?.startsWith("https://www.google.com/maps/") == true) {
+                openMaps(defaultValue)
+                result?.confirm("")
+                return true
+              }
+              return base?.onJsPrompt(view, url, message, defaultValue, result) ?: super.onJsPrompt(view, url, message, defaultValue, result)
+            }
+
+            private fun openMaps(link: String) {
+              val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link))
+              try {
+                activity.startActivity(Intent(intent).setPackage("com.google.android.apps.maps"))
+              } catch (e: Exception) {
+                // May khong co app Google Maps: mo bang trinh duyet
+                try { activity.startActivity(intent) } catch (ignored: Exception) {}
+              }
+            }
           }
           KT_EOF
 
