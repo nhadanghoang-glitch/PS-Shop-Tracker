@@ -130,10 +130,12 @@ jobs:
             '    var m = e.target && e.target.closest ? e.target.closest(\'a[href*="google.com/maps"]\') : null;',
             '    if (m) {',
             '      e.preventDefault();',
-            '      var q = new URL(m.href).searchParams.get("query") || "";',
+            '      var sp = new URL(m.href).searchParams, q = sp.get("destination") || sp.get("query") || "";',
             '      window.prompt("PS_OPEN_MAPS", "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(q));',
             '      return;',
             '    }',
+            '    var t = e.target && e.target.closest ? e.target.closest(\'a[href^="tel:"]\') : null;',
+            '    if (t) { e.preventDefault(); window.prompt("PS_OPEN_TEL", t.getAttribute("href")); return; }',
             '    var a = e.target && e.target.closest ? e.target.closest("a[target=_blank]") : null;',
             '    if (a && a.getAttribute("href")) { e.preventDefault(); window.location.href = a.getAttribute("href"); }',
             '  }, true);',
@@ -339,6 +341,12 @@ jobs:
             override fun onJsPrompt(view: WebView?, url: String?, message: String?, defaultValue: String?, result: JsPromptResult?): Boolean {
               if (message == "PS_OPEN_MAPS" && defaultValue?.startsWith("https://www.google.com/maps/") == true) {
                 openMaps(defaultValue)
+                result?.confirm("")
+                return true
+              }
+              if (message == "PS_OPEN_TEL" && defaultValue?.startsWith("tel:") == true) {
+                // Mo man hinh quay so, khong can quyen goi dien
+                try { activity.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse(defaultValue))) } catch (ignored: Exception) {}
                 result?.confirm("")
                 return true
               }
