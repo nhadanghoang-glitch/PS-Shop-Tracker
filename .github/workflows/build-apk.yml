@@ -210,6 +210,13 @@ jobs:
           MAIN_KT=$(find "$APP/java" -name "MainActivity.kt" | head -n 1)
           if [ -z "$MAIN_KT" ]; then echo "Khong tim thay MainActivity.kt"; exit 1; fi
 
+          # Them quyen dinh vi GPS
+          MANIFEST="$APP/AndroidManifest.xml"
+          if ! grep -q "ACCESS_FINE_LOCATION" "$MANIFEST"; then
+            sed -i '/<application/i\    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />' "$MANIFEST"
+          fi
+          grep "LOCATION" "$MANIFEST"
+
           cat << 'KT_EOF' > "$MAIN_KT"
           package com.nhadanghoang.psshoptracker
 
@@ -222,6 +229,7 @@ jobs:
           import android.view.View
           import android.view.ViewGroup
           import android.webkit.CookieManager
+          import android.webkit.GeolocationPermissions
           import android.webkit.JsPromptResult
           import android.webkit.JsResult
           import android.webkit.PermissionRequest
@@ -274,6 +282,7 @@ jobs:
               webView.settings.apply {
                 javaScriptEnabled = true
                 domStorageEnabled = true
+                setGeolocationEnabled(true)
                 javaScriptCanOpenWindowsAutomatically = true
                 setSupportMultipleWindows(true)
               }
@@ -308,6 +317,9 @@ jobs:
               (resultMsg.obj as WebView.WebViewTransport).webView = popup
               resultMsg.sendToTarget()
               return true
+            }
+            override fun onGeolocationPermissionsShowPrompt(origin: String?, callback: GeolocationPermissions.Callback?) {
+              base?.onGeolocationPermissionsShowPrompt(origin, callback) ?: super.onGeolocationPermissionsShowPrompt(origin, callback)
             }
             override fun onPermissionRequest(request: PermissionRequest?) { base?.onPermissionRequest(request) ?: super.onPermissionRequest(request) }
             override fun onShowFileChooser(webView: WebView?, filePathCallback: ValueCallback<Array<Uri>>?, fileChooserParams: FileChooserParams?): Boolean =
