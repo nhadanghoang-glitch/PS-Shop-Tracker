@@ -10,16 +10,16 @@
 
   <style>
     :root {
-      --aqua-splash: #85CED1;
-      --aqua-hover: #70C0C4;
-      --aqua-subtle: #E7F6F7;
-      --teal: #0F6B73;
-      --teal-dark: #0A4F55;
-      --bg-app: #F5FAFA;
+      --aqua-splash: #83D7EA;
+      --aqua-hover: #66C5DC;
+      --aqua-subtle: #E6F5F9;
+      --teal: #304B8E;
+      --teal-dark: #23386B;
+      --bg-app: #F8F7EF;
       --bg-card: #FFFFFF;
-      --text-primary: #12343B;
-      --text-secondary: #4D6B72;
-      --border-color: #D8E8EA;
+      --text-primary: #1B2547;
+      --text-secondary: #55607F;
+      --border-color: #E2E0D0;
 
       --red: #C93C37;
       --red-bg: #FDF1F0;
@@ -159,8 +159,8 @@
       margin: 0 0 14px; padding: 4px 0; cursor: pointer;
       font-size: 14px; line-height: 1.4; text-align: left;
     }
-    .remember-row input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: #0F6B73; }
-    .remember-row small { display: block; font-size: 12px; color: #4F6D73; }
+    .remember-row input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: #304B8E; }
+    .remember-row small { display: block; font-size: 12px; color: #55607F; }
 
     .form-control {
       width: 100%;
@@ -643,7 +643,7 @@
       font-weight: 700;
     }
 
-    .region-North { background: #E6F4F5; color: #0F6B73; }
+    .region-North { background: #E6F4F5; color: #304B8E; }
     .region-Central { background: var(--orange-bg); color: var(--orange); }
     .region-South { background: var(--green-bg); color: var(--green); }
 
@@ -1355,24 +1355,24 @@
     }
   </style>
 <style id="ui-micro">
-  select{appearance:none;-webkit-appearance:none;min-height:44px!important;height:auto!important;border:1px solid #CFE3E5!important;border-radius:12px!important;padding:0 36px 0 14px!important;font:inherit;font-size:16px!important;color:#12343B;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230F6B73' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center!important;cursor:pointer;transition:border-color .15s,background-color .15s}
-  select.is-filtering{border-color:#0F6B73!important;background-color:#E6F5F6!important;font-weight:600}
+  select{appearance:none;-webkit-appearance:none;min-height:44px!important;height:auto!important;border:1px solid #D9D7C6!important;border-radius:12px!important;padding:0 36px 0 14px!important;font:inherit;font-size:16px!important;color:#1B2547;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23304B8E' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center!important;cursor:pointer;transition:border-color .15s,background-color .15s}
+  select.is-filtering{border-color:#304B8E!important;background-color:#E6F5F9!important;font-weight:600}
   .month-step{display:inline-flex;align-items:center;gap:6px;max-width:100%}
   .month-step select{text-align:center;font-weight:700;flex:1;min-width:0;width:auto!important}
-  .month-step button{width:44px;height:44px;flex:none;border:0;border-radius:12px;background:#E6F5F6;color:#0F6B73;font-size:22px;line-height:1;cursor:pointer}
+  .month-step button{width:44px;height:44px;flex:none;border:0;border-radius:12px;background:#E6F5F9;color:#304B8E;font-size:22px;line-height:1;cursor:pointer}
   .month-step button:disabled{opacity:.35;cursor:default}
   button,.nav-item,.bottom-tab-item,.demo-chip{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   button:not(:disabled):active,.nav-item:active,.demo-chip:active{transform:scale(.96)}
   button,.demo-chip{transition:transform .12s,background-color .15s,opacity .15s}
-  :focus-visible{outline:2px solid #0F6B73;outline-offset:2px}
+  :focus-visible{outline:2px solid #304B8E;outline-offset:2px}
   .btn-primary:disabled::after{content:"";display:inline-block;width:14px;height:14px;margin-left:8px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:ui-spin .7s linear infinite}
   @keyframes ui-spin{to{transform:rotate(360deg)}}
   .ui-enter{animation:ui-in .2s ease-out}
   @keyframes ui-in{from{opacity:0;transform:translateY(8px)}}
   .filter-toggle{display:none}
   @media (max-width:768px){
-    .filter-toggle{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:8px 0;border:1px solid #CFE3E5;border-radius:12px;background:#fff;color:#0F6B73;font:inherit;font-weight:600}
-    .filter-toggle b{min-width:22px;padding:1px 6px;border-radius:11px;background:#0F6B73;color:#fff;font-size:12px}
+    .filter-toggle{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:8px 0;border:1px solid #D9D7C6;border-radius:12px;background:#fff;color:#304B8E;font:inherit;font-weight:600}
+    .filter-toggle b{min-width:22px;padding:1px 6px;border-radius:11px;background:#304B8E;color:#fff;font-size:12px}
     .filter-toggle b:empty{display:none}
     .filter-panel .filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
     .filter-panel .filter-field-search{grid-column:1/-1!important}
@@ -1384,12 +1384,130 @@
     .modal-card{width:100%!important;max-width:100%!important;max-height:90dvh;overflow-y:auto;margin:0!important;border-radius:20px 20px 0 0!important;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))!important;animation:ui-sheet .25s ease-out}
     @keyframes ui-sheet{from{transform:translateY(40px);opacity:0}}
     #mobileBottomNav .bottom-tab-item{position:relative;min-height:52px}
-    #mobileBottomNav .bottom-tab-item::before{content:"";position:absolute;top:0;left:50%;width:28px;height:3px;border-radius:3px;background:#0F6B73;transform:translateX(-50%) scaleX(0);transition:transform .2s}
+    #mobileBottomNav .bottom-tab-item::before{content:"";position:absolute;top:0;left:50%;width:28px;height:3px;border-radius:3px;background:#304B8E;transform:translateX(-50%) scaleX(0);transition:transform .2s}
     #mobileBottomNav .bottom-tab-item.active::before{transform:translateX(-50%) scaleX(1)}
   }
   .month-step select{min-width:170px;padding:0 30px 0 10px!important;background-position:right 10px center!important}
   @media (max-width:768px){.month-step{display:flex;width:100%;flex:1 0 100%} label[for="ovMonth"],label[for="rgMonth"]{flex:1 0 100%;display:block} :has(>.month-step){flex-wrap:wrap}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style id="ui-fresh">
+:root{--aqua-splash:#83D7EA;--aqua-hover:#66C5DC;--aqua-subtle:#E6F5F9;--teal:#304B8E;--teal-dark:#304B8E;--bg-app:#F0EFE0;--border-color:#E2E0D0;--text-primary:#1B2547;--radius:14px;--shadow-card:0 1px 2px rgba(48,75,142,.05),0 8px 24px -18px rgba(48,75,142,.35);--bottom-nav-height:66px}
+body{-webkit-font-smoothing:antialiased}
+.stat-value,.so-pct-num,td{font-variant-numeric:tabular-nums}
+.page-header h2{font-size:24px;letter-spacing:-.02em}
+.card,.stat-card,.filter-panel,.shop-card-item{border-radius:20px;border-color:transparent;box-shadow:var(--shadow-card)}
+.stat-value{font-size:30px;letter-spacing:-.03em;line-height:1.15}
+.stat-card,.shop-card-item{transition:transform .18s,box-shadow .18s,border-color .18s}
+.alert-stat-card.active-level{box-shadow:0 0 0 2px var(--teal)}
+.shop-card-item:active{transform:scale(.98)}
+.brand-logo{background:var(--teal-dark);color:var(--aqua-splash);border-radius:14px}
+/* Đăng nhập: nền chấm điểm bán */
+#authScreen{min-height:100dvh;background-color:var(--teal-dark);background-image:radial-gradient(rgba(131,215,234,.22) 1.5px,transparent 2px);background-size:22px 22px}
+.auth-card{border:0;border-radius:28px;box-shadow:0 30px 60px -30px rgba(0,0,0,.55)}
+.form-control{height:48px;background:#F6FAFA;transition:border-color .15s,box-shadow .15s,background-color .15s}
+.form-control:focus{background:#fff;box-shadow:0 0 0 4px rgba(131,215,234,.45)}
+textarea.form-control{height:auto}
+.btn-primary{height:50px;background:var(--teal-dark);color:#fff}
+.btn-primary:hover:not(:disabled){background:var(--teal)}
+.auth-tabs{border:0;border-radius:16px}
+.auth-tab-btn.active,.sub-tab-btn.active{background:#fff;color:var(--teal-dark);box-shadow:0 2px 8px rgba(48,75,142,.14)}
+.main-area .sub-tab-btn.active{background:var(--teal-dark);color:#fff}
+.pw-wrap{position:relative}.pw-wrap .form-control{padding-right:64px}
+.pw-toggle{position:absolute;right:4px;top:4px;height:40px;min-width:52px;border:0;background:none;color:var(--teal);font:600 13px inherit;cursor:pointer}
+.nav-item.active{background:var(--teal-dark);color:#fff}
+.nav-icon{transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
+.active>.nav-icon{transform:scale(1.14)}
+.so-progress-fill{animation:fresh-grow .6s ease-out}
+@keyframes fresh-grow{from{width:0}}
+.fresh-pop{animation:fresh-pop .35s ease-out}
+@keyframes fresh-pop{from{opacity:0;transform:translateY(6px)}}
+@media (hover:hover){.shop-card-item:hover,.alert-stat-card:hover{transform:translateY(-2px)}}
+@media (max-width:768px){
+ .main-area{padding-bottom:calc(var(--bottom-nav-height) + 40px + env(safe-area-inset-bottom,0px))}
+ .page-header h2{font-size:22px}.stat-value{font-size:28px}.card{padding:16px}
+ #mobileBottomNav.bottom-tabbar{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));height:var(--bottom-nav-height);padding:6px;border:0;border-radius:24px;background:var(--teal-dark);box-shadow:0 14px 30px -10px rgba(48,75,142,.55);scrollbar-width:none}
+ #mobileBottomNav .bottom-tab-item{color:#C9D2EA;border-radius:18px;transition:background-color .2s,color .2s,transform .12s}
+ #mobileBottomNav .bottom-tab-item.active{background:var(--aqua-splash);color:var(--teal-dark)}
+ #mobileBottomNav .bottom-tab-item::before{display:none}
+}
+</style>
+<style id="ui-dark">
+:root[data-theme="dark"]{color-scheme:dark;--bg-app:#071C20;--bg-card:#0F2A30;--text-primary:#E6F4F4;--text-secondary:#9DBFC3;--border-color:#21444B;--teal:#6FD3CF;--teal-dark:#A6E7E4;--aqua-subtle:#163A41;--aqua-hover:#66C5DC;--red:#FF8A84;--red-bg:#3A1D1F;--orange:#F5B45A;--orange-bg:#362812;--green:#6FD6A4;--green-bg:#12342A;--gray:#A5B9BD;--gray-bg:#1D353A;--shadow-card:0 8px 24px -16px rgba(0,0,0,.7)}
+:root[data-theme="dark"] .form-control,:root[data-theme="dark"] .btn-outline,:root[data-theme="dark"] .ps-mini-row,:root[data-theme="dark"] .import-textarea,:root[data-theme="dark"] .file-upload-label,:root[data-theme="dark"] .filter-toggle,:root[data-theme="dark"] .shop-card-item:active,:root[data-theme="dark"] tbody tr.clickable-row:hover,:root[data-theme="dark"] .alert-stat-card.active-level,:root[data-theme="dark"] .so-progress-track,:root[data-theme="dark"] .row-alert-RED td,:root[data-theme="dark"] .row-has-error td,:root[data-theme="dark"] .auth-card,:root[data-theme="dark"] table,:root[data-theme="dark"] thead th{background-color:var(--bg-card)!important;color:var(--text-primary)}
+:root[data-theme="dark"] select{background-color:var(--bg-card)!important;color:var(--text-primary)!important;border-color:var(--border-color)!important}
+:root[data-theme="dark"] .month-step button,:root[data-theme="dark"] .filter-toggle b,:root[data-theme="dark"] .form-control,:root[data-theme="dark"] select.is-filtering{background-color:var(--aqua-subtle)!important}
+:root[data-theme="dark"] .region-pill,:root[data-theme="dark"] .act-type-KTSP,:root[data-theme="dark"] .act-type-FB,:root[data-theme="dark"] .act-type-DISPLAY,:root[data-theme="dark"] .action-mini-open{background:var(--aqua-subtle);color:var(--text-primary)}
+:root[data-theme="dark"] .auth-tab-btn.active,:root[data-theme="dark"] .sub-tab-btn.active,:root[data-theme="dark"] .btn-primary,:root[data-theme="dark"] .main-area .sub-tab-btn.active,:root[data-theme="dark"] .nav-item.active,:root[data-theme="dark"] .role-badge{background:#83D7EA!important;color:#101C40!important}
+:root[data-theme="dark"] #authScreen{background-color:#04161A}
+:root[data-theme="dark"] [style*="background:#FFFFFF"],:root[data-theme="dark"] [style*="background: #FFFFFF"],:root[data-theme="dark"] [style*="background:#ffffff"],:root[data-theme="dark"] [style*="background: #ffffff"],:root[data-theme="dark"] [style*="background:#FFF;"],:root[data-theme="dark"] [style*="background: #FFF;"],:root[data-theme="dark"] [style*="background:#fff;"],:root[data-theme="dark"] [style*="background: #fff;"],:root[data-theme="dark"] [style*="background:white"],:root[data-theme="dark"] [style*="background: white"],:root[data-theme="dark"] [style*="background:rgb(255, 255, 255)"],:root[data-theme="dark"] [style*="background: rgb(255, 255, 255)"]{background:var(--bg-card)!important}
+:root[data-theme="dark"] [style*="background:#F8F7EF"],:root[data-theme="dark"] [style*="background: #F8F7EF"],:root[data-theme="dark"] [style*="background:#EAF6F7"],:root[data-theme="dark"] [style*="background: #EAF6F7"],:root[data-theme="dark"] [style*="background:#E6F5F9"],:root[data-theme="dark"] [style*="background: #E6F5F9"],:root[data-theme="dark"] [style*="background:#F4FBFB"],:root[data-theme="dark"] [style*="background: #F4FBFB"],:root[data-theme="dark"] [style*="background:rgb(245, 250, 250)"],:root[data-theme="dark"] [style*="background: rgb(245, 250, 250)"],:root[data-theme="dark"] [style*="background:rgb(234, 246, 247)"],:root[data-theme="dark"] [style*="background: rgb(234, 246, 247)"]{background:var(--aqua-subtle)!important}
+:root[data-theme="dark"] [style*="color:#1B2547"],:root[data-theme="dark"] [style*="color: #1B2547"],:root[data-theme="dark"] [style*="color:#1B2547"],:root[data-theme="dark"] [style*="color: #1B2547"],:root[data-theme="dark"] [style*="color:rgb(27, 37, 71)"],:root[data-theme="dark"] [style*="color: rgb(27, 37, 71)"]{color:var(--text-primary)!important}
+:root[data-theme="dark"] [style*="color:#304B8E"],:root[data-theme="dark"] [style*="color: #304B8E"],:root[data-theme="dark"] [style*="color:#55607F"],:root[data-theme="dark"] [style*="color: #55607F"],:root[data-theme="dark"] [style*="color:#55607F"],:root[data-theme="dark"] [style*="color: #55607F"],:root[data-theme="dark"] [style*="color:rgb(48, 75, 142)"],:root[data-theme="dark"] [style*="color: rgb(48, 75, 142)"]{color:var(--teal)!important}
+:root[data-theme="dark"] #mobileBottomNav.bottom-tabbar{background:#123840}
+:root[data-theme="dark"] .brand-logo{background:#163A41}
+:root[data-theme="dark"] #mobileBottomNav .bottom-tab-item.active{color:#101C40}
+:root[data-theme="dark"] .btn-soft:hover{background:var(--aqua-subtle);color:var(--text-primary)}
+.theme-btn{min-width:44px;justify-content:center}
+.sidebar .theme-btn{width:100%}
+.more-sheet{display:none}
+@media (max-width:768px){
+ #mobileBottomNav .nav-extra{display:none}
+ .more-sheet{display:block;position:fixed;inset:0;z-index:60;background:rgba(3,20,23,.55);opacity:0;visibility:hidden;transition:.2s}
+ .more-sheet.open{opacity:1;visibility:visible}
+ .more-panel{position:absolute;left:0;right:0;bottom:0;background:var(--bg-card);border-radius:28px 28px 0 0;padding:12px 16px calc(20px + env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.9,.3,1);max-height:80dvh;overflow-y:auto}
+ .more-sheet.open .more-panel{transform:none}
+ .more-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 12px}
+ .more-grid button{min-height:84px;border:0;border-radius:18px;background:var(--aqua-subtle);color:var(--text-primary);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:600 12.5px inherit}
+ .more-grid button.active{background:#83D7EA;color:#101C40}
+ .more-panel>.theme-btn{width:100%;height:48px;background:var(--aqua-subtle);color:var(--text-primary);font-size:14px}
+}
+</style>
+<style id="ui-dark-contrast">
+:root[data-theme="dark"]{--bg-app:#070A14;--bg-card:#121A30;--text-primary:#FFFFFF;--text-secondary:#C9D2EA;--border-color:#2B385C;--teal:#83D7EA;--teal-dark:#BFEAF4;--aqua-splash:#83D7EA;--aqua-subtle:#1C2744;--red:#FF6B6B;--red-bg:#3D1216;--orange:#FFBE3D;--orange-bg:#3A2805;--green:#43F093;--green-bg:#06361F;--gray:#C0CDD1;--gray-bg:#222D32}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .stat-card,:root[data-theme="dark"] .filter-panel,:root[data-theme="dark"] .shop-card-item,:root[data-theme="dark"] .mobile-topbar{border:1px solid var(--border-color);box-shadow:none}
+:root[data-theme="dark"] .stat-value{text-shadow:0 0 18px color-mix(in srgb,currentColor 45%,transparent)}
+:root[data-theme="dark"] #authScreen{background-color:#070A14;background-image:radial-gradient(rgba(131,215,234,.38) 1.5px,transparent 2px)}
+:root[data-theme="dark"] .auth-card{border:1px solid #2B385C;box-shadow:0 0 60px -20px rgba(131,215,234,.35)}
+:root[data-theme="dark"] .form-control{background-color:#0A0F1E!important;border-color:#3E4F7E}
+:root[data-theme="dark"] .form-control:focus{border-color:#83D7EA;box-shadow:0 0 0 4px rgba(131,215,234,.25)}
+:root[data-theme="dark"] .form-control::placeholder{color:#8FA6AD}
+:root[data-theme="dark"] .remember-row small{color:#C9D2EA}
+:root[data-theme="dark"] .brand-logo{background:#83D7EA;color:#101C40}
+:root[data-theme="dark"] #mobileBottomNav.bottom-tabbar{background:#121A30;border:1px solid #2B385C}
+:root[data-theme="dark"] #mobileBottomNav .bottom-tab-item{color:#C9D2EA}
+:root[data-theme="dark"] .btn-primary{background:#83D7EA!important;color:#101C40!important}
+:root[data-theme="dark"] .auth-tab-btn.active{background:#83D7EA!important;color:#101C40!important}
+:root[data-theme="dark"] .sub-tab-btn.active{background:#83D7EA!important;color:#101C40!important}
+:root[data-theme="dark"] .main-area .sub-tab-btn.active{background:#83D7EA!important;color:#101C40!important}
+:root[data-theme="dark"] .nav-item.active{background:#83D7EA!important;color:#101C40!important}
+:root[data-theme="dark"] .role-badge{background:#83D7EA!important;color:#101C40!important}
+:root[data-theme="dark"] #mobileBottomNav .bottom-tab-item.active{background:#83D7EA!important;color:#101C40!important}
+:root[data-theme="dark"] .more-grid button.active{background:#83D7EA!important;color:#101C40!important}
+</style>
+<style id="ui-pantone">
+:root:not([data-theme="dark"]) #authScreen{background-color:#83D7EA;background-image:radial-gradient(rgba(255,255,255,.6) 1.5px,transparent 2px)}
+:root:not([data-theme="dark"]) .btn-primary,:root:not([data-theme="dark"]) .main-area .sub-tab-btn.active,:root:not([data-theme="dark"]) .nav-item.active{background:#83D7EA;color:#101C40}
+:root:not([data-theme="dark"]) .btn-primary:hover:not(:disabled){background:#66C5DC}
+:root:not([data-theme="dark"]) .brand-logo{background:#83D7EA;color:#101C40}
+</style>
+<style id="ui-palette">
+:root:not([data-theme="dark"]) #authScreen{background-color:#304B8E;background-image:radial-gradient(rgba(131,215,234,.45) 1.5px,transparent 2px)}
+:root:not([data-theme="dark"]) .btn-primary,:root:not([data-theme="dark"]) .main-area .sub-tab-btn.active,:root:not([data-theme="dark"]) .nav-item.active{background:#304B8E;color:#F0EFE0}
+:root:not([data-theme="dark"]) .btn-primary:hover:not(:disabled){background:#23386B}
+:root:not([data-theme="dark"]) .brand-logo{background:#304B8E;color:#83D7EA}
+:root:not([data-theme="dark"]) .auth-card{background:#FFFEF8}
+:root:not([data-theme="dark"]) .stat-value:not([style]){color:#4688BD}
+#mobileBottomNav .bottom-tab-item.active{color:#101C40}
+:focus-visible{outline-color:#4688BD}
+</style>
+<style id="ui-finder">
+@media (max-width:768px){
+ #fdBox div:has(>#fdRegion){grid-template-columns:1fr!important}
+ #fdText{margin-bottom:8px}
+ #fdChips{flex-wrap:wrap;overflow:visible!important}
+ #fdChips button{flex:1 0 auto!important;padding:0 10px!important;font-size:14px!important}
+}
 </style>
 </head>
 <body>
@@ -1593,7 +1711,7 @@
           <div id="ovRegions" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;"></div>
           <div id="ovMap" style="max-width:520px;margin:0 auto;"></div>
           <div id="ovPopup" aria-live="polite"></div>
-          <p style="font-size:12px;color:#47666C;margin:8px 0 0;">Ranh giới 34 tỉnh, thành mang tính tham khảo. Màu nền: North xanh ngọc, Central vàng, South xanh lá. ▲ SO thấp · ◆ Cần chú ý · ● Đạt · ○ Thiếu KH</p>
+          <p style="font-size:12px;color:#55607F;margin:8px 0 0;">Ranh giới 34 tỉnh, thành mang tính tham khảo. Màu nền: North xanh ngọc, Central vàng, South xanh lá. ▲ SO thấp · ◆ Cần chú ý · ● Đạt · ○ Thiếu KH</p>
         </div>
 
         <div class="card" id="ovShopCard">
@@ -1672,13 +1790,13 @@
         </div>
         <!-- BƯỚC 18: TÌM NHANH SHOP & VẤN ĐỀ -->
         <div id="fdBox" style="margin-bottom:12px;">
-          <input type="search" id="fdText" aria-label="Tìm shop" placeholder="Tìm mã shop, tên, tỉnh, PSTL" oninput="fdChanged()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;">
-          <div id="fdChips" style="display:flex;gap:8px;overflow-x:auto;padding:8px 0;"></div>
+          <input type="search" id="fdText" aria-label="Tìm shop" placeholder="Tìm mã shop, tên, tỉnh, PSTL" oninput="fdChanged()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#1B2547;">
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;">
-            <select id="fdRegion" aria-label="Lọc theo vùng" onchange="fdChanged()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select>
-            <select id="fdProv" aria-label="Lọc theo tỉnh" onchange="fdChanged()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select>
-            <select id="fdPstl" aria-label="Lọc theo PSTL" onchange="fdChanged()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select>
+            <select id="fdRegion" aria-label="Lọc theo vùng" onchange="fdChanged()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#1B2547;"></select>
+            <select id="fdPstl" aria-label="Lọc theo PSTL" onchange="fdChanged()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#1B2547;"></select>
+            <select id="fdProv" aria-label="Lọc theo tỉnh" onchange="fdChanged()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#1B2547;"></select>
           </div>
+          <div id="fdChips" style="display:flex;gap:8px;overflow-x:auto;padding:8px 0;"></div>
         </div>
         <div id="rgModes" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"></div>
         <div id="rgList" aria-live="polite"></div>
@@ -1687,34 +1805,34 @@
       <section id="view-training" class="hidden">
         <div class="page-header"><div><h2>Nhập điểm đào tạo</h2><p>Thang 0–100%. Ô để trống sẽ không được lưu.</p></div></div>
         <div class="card" style="display:grid;gap:8px;">
-          <button type="button" onclick="useMyLocation('tr')" style="min-height:44px;border-radius:12px;border:1px solid #85CED1;background:#FFFFFF;color:#12343B;font:inherit;cursor:pointer;">📍 Shop gần tôi</button>
+          <button type="button" onclick="useMyLocation('tr')" style="min-height:44px;border-radius:12px;border:1px solid #83D7EA;background:#FFFFFF;color:#1B2547;font:inherit;cursor:pointer;">📍 Shop gần tôi</button>
           <small id="trGeo" role="status"></small>
         <div style="display:grid;gap:8px;">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <label>Vùng<select id="trRegion" onchange="filterTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
-            <label>Tỉnh/Thành<select id="trProv" onchange="filterTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
+            <label>Vùng<select id="trRegion" onchange="filterTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#1B2547;"></select></label>
+            <label>Tỉnh/Thành<select id="trProv" onchange="filterTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#1B2547;"></select></label>
           </div>
-          <label>Hệ thống<select id="trAcc" onchange="filterTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
+          <label>Hệ thống<select id="trAcc" onchange="filterTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#1B2547;"></select></label>
           <label>Mã cửa hàng<span style="display:flex;gap:8px;">
-            <input type="search" id="trSearch" placeholder="Mã shop hoặc tên PS" oninput="filterTraining()" onkeydown="if(event.key==='Enter')filterTraining()" style="flex:1;min-width:0;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;">
-            <button type="button" onclick="filterTraining()" style="min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#85CED1;color:#12343B;font:inherit;font-weight:700;cursor:pointer;">Tìm</button>
+            <input type="search" id="trSearch" placeholder="Mã shop hoặc tên PS" oninput="filterTraining()" onkeydown="if(event.key==='Enter')filterTraining()" style="flex:1;min-width:0;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#1B2547;">
+            <button type="button" onclick="filterTraining()" style="min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#83D7EA;color:#1B2547;font:inherit;font-weight:700;cursor:pointer;">Tìm</button>
           </span></label>
           <label style="display:flex;align-items:center;gap:8px;min-height:44px;"><input type="checkbox" id="trMissing" onchange="filterTraining()"> Chỉ PS chưa có điểm</label>
           <small id="trCount" aria-live="polite" style="font-weight:600;"></small>
         </div>
         <div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
-            <label>Tháng<input type="month" id="trMonth" onchange="renderTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></label>
-            <label>Loại điểm<select id="trType" onchange="renderTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"><option>Điểm tháng</option><option>Test trên lớp</option></select></label>
-            <label id="trNameWrap" class="hidden">Tên bài test<input id="trName" maxlength="100" onchange="renderTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></label>
-            <label>Ngày test (không bắt buộc)<input type="date" id="trDate" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></label>
+            <label>Tháng<input type="month" id="trMonth" onchange="renderTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#1B2547;"></label>
+            <label>Loại điểm<select id="trType" onchange="renderTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#1B2547;"><option>Điểm tháng</option><option>Test trên lớp</option></select></label>
+            <label id="trNameWrap" class="hidden">Tên bài test<input id="trName" maxlength="100" onchange="renderTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#1B2547;"></label>
+            <label>Ngày test (không bắt buộc)<input type="date" id="trDate" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#1B2547;"></label>
           </div>
         </div>
         <div id="trList" onchange="filterTraining()"></div>
         <div id="trPhotos"></div>
         <div id="trSaved"></div>
         <div id="trMsg" role="status" style="margin:8px 0;font-weight:600;"></div>
-        <button type="button" id="trSave" onclick="saveTraining()" style="min-height:48px;width:100%;border:0;border-radius:12px;background:#85CED1;color:#12343B;font:inherit;font-weight:700;cursor:pointer;">Lưu điểm</button>
+        <button type="button" id="trSave" onclick="saveTraining()" style="min-height:48px;width:100%;border:0;border-radius:12px;background:#83D7EA;color:#1B2547;font:inherit;font-weight:700;cursor:pointer;">Lưu điểm</button>
         </div>
       </section>
 
@@ -1726,27 +1844,27 @@
           <div id="evSummary" aria-live="polite"></div>
         </div>
         <div id="evForm" class="card" style="display:grid;gap:10px;">
-          <button type="button" onclick="useMyLocation('ev')" style="min-height:44px;border-radius:12px;border:1px solid #85CED1;background:#FFFFFF;color:#12343B;font:inherit;cursor:pointer;">📍 Shop gần tôi</button>
+          <button type="button" onclick="useMyLocation('ev')" style="min-height:44px;border-radius:12px;border:1px solid #83D7EA;background:#FFFFFF;color:#1B2547;font:inherit;cursor:pointer;">📍 Shop gần tôi</button>
           <small id="evGeo" role="status"></small>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <label>Vùng<select id="evRegion" onchange="filterEvalShops()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
-            <label>Tỉnh/Thành<select id="evProv" onchange="filterEvalShops()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
+            <label>Vùng<select id="evRegion" onchange="filterEvalShops()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#1B2547;"></select></label>
+            <label>Tỉnh/Thành<select id="evProv" onchange="filterEvalShops()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#1B2547;"></select></label>
           </div>
-          <label>Hệ thống<select id="evAcc" onchange="filterEvalShops()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
+          <label>Hệ thống<select id="evAcc" onchange="filterEvalShops()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#1B2547;"></select></label>
           <label>Mã cửa hàng<span style="display:flex;gap:8px;">
-            <input type="search" id="evSearch" placeholder="Mã shop hoặc tên" oninput="filterEvalShops()" onkeydown="if(event.key==='Enter')filterEvalShops()" style="flex:1;min-width:0;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;">
-            <button type="button" onclick="filterEvalShops()" style="min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#85CED1;color:#12343B;font:inherit;font-weight:700;cursor:pointer;">Tìm</button>
+            <input type="search" id="evSearch" placeholder="Mã shop hoặc tên" oninput="filterEvalShops()" onkeydown="if(event.key==='Enter')filterEvalShops()" style="flex:1;min-width:0;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#1B2547;">
+            <button type="button" onclick="filterEvalShops()" style="min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#83D7EA;color:#1B2547;font:inherit;font-weight:700;cursor:pointer;">Tìm</button>
           </span></label>
           <label style="display:flex;align-items:center;gap:8px;min-height:44px;"><input type="checkbox" id="evLow" onchange="filterEvalShops()"> Chỉ shop SO thấp</label>
           <small id="evCount" aria-live="polite"></small>
-          <label>Điểm bán<select id="evShop" onchange="fillEvalTargets(); showShopInfo()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
+          <label>Điểm bán<select id="evShop" onchange="fillEvalTargets(); showShopInfo()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#1B2547;"></select></label>
           <div id="evInfo"></div>
-          <label><span id="evTargetLabel">Người được chấm</span><select id="evTarget" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
+          <label><span id="evTargetLabel">Người được chấm</span><select id="evTarget" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#1B2547;"></select></label>
           <div id="evFields" style="display:grid;gap:10px;"></div>
-          <label id="evNoteWrap"><span id="evNoteLabel">Ghi chú</span><textarea id="evNote" rows="3" maxlength="500" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></textarea></label>
+          <label id="evNoteWrap"><span id="evNoteLabel">Ghi chú</span><textarea id="evNote" rows="3" maxlength="500" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#1B2547;"></textarea></label>
           <div id="evPhotos"></div>
           <div id="evMsg" role="status" style="font-weight:600;"></div>
-          <button type="button" id="evSave" onclick="saveEval()" style="min-height:48px;border:0;border-radius:12px;background:#85CED1;color:#12343B;font:inherit;font-weight:700;cursor:pointer;">Lưu phiếu</button>
+          <button type="button" id="evSave" onclick="saveEval()" style="min-height:48px;border:0;border-radius:12px;background:#83D7EA;color:#1B2547;font:inherit;font-weight:700;cursor:pointer;">Lưu phiếu</button>
         </div>
       </section>
 
@@ -3256,7 +3374,7 @@
       function open(code, limit) {
         var list = by[code].slice().sort(function(a, b) { return (a.so_eval.achieve_pct || 0) - (b.so_eval.achieve_pct || 0); });
         var box = document.getElementById('ovPopup');
-        box.innerHTML = '<div style="border:1px solid #85CED1;border-radius:12px;padding:12px;margin-top:8px;background:#FFFFFF;"><strong>' +
+        box.innerHTML = '<div style="border:1px solid #83D7EA;border-radius:12px;padding:12px;margin-top:8px;background:#FFFFFF;"><strong>' +
           escapeHtml(PROVINCE_NAMES[code]) + ' • ▲ ' + list.length + ' shop SO thấp</strong>' +
           list.slice(0, limit).map(function(it) {
             return '<button type="button" class="btn-soft" data-open="' + escapeHtml(it.shop_id) + '" style="display:flex;justify-content:space-between;gap:8px;width:100%;min-height:44px;margin-top:8px;text-align:left;">' +
@@ -3288,8 +3406,8 @@
       var bar = document.getElementById('ovRegions');
       bar.innerHTML = ['ALL'].concat(regions).map(function(r) {
         var low = d.items.filter(function(it) { return (r === 'ALL' || it.vung === r) && it.so_eval.alert_level === 'RED'; }).length;
-        return '<button type="button" data-r="' + escapeHtml(r) + '" aria-pressed="' + (r === ovRegion) + '" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #85CED1;cursor:pointer;font:inherit;color:#12343B;background:' +
-          (r === ovRegion ? '#85CED1' : '#FFFFFF') + ';">' + escapeHtml(r === 'ALL' ? 'Tất cả' : r) + ' · ▲' + low + '</button>';
+        return '<button type="button" data-r="' + escapeHtml(r) + '" aria-pressed="' + (r === ovRegion) + '" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #83D7EA;cursor:pointer;font:inherit;color:#1B2547;background:' +
+          (r === ovRegion ? '#83D7EA' : '#FFFFFF') + ';">' + escapeHtml(r === 'ALL' ? 'Tất cả' : r) + ' · ▲' + low + '</button>';
       }).join('');
       bar.querySelectorAll('[data-r]').forEach(function(b) {
         b.onclick = function() { ovRegion = b.dataset.r; renderOverviewMap(); };
@@ -3329,7 +3447,7 @@
 
       var hs = mapXY(17.1, 112), ts = mapXY(11.6, 114);
       function island(p, name) {
-        return '<text x="' + p.x + '" y="' + (p.y - 16 * u) + '" fill="#0F6B73" font-size="' + 11 * u + '" text-anchor="middle" pointer-events="none">' + name + '</text>';
+        return '<text x="' + p.x + '" y="' + (p.y - 16 * u) + '" fill="#304B8E" font-size="' + 11 * u + '" text-anchor="middle" pointer-events="none">' + name + '</text>';
       }
 
       var map = document.getElementById('ovMap');
@@ -3337,7 +3455,7 @@
         Object.keys(PROVINCE_SHAPES).map(function(c) {
           var active = ovRegion === 'ALL' || provRegion[c] === ovRegion;
           return '<path data-prov="' + c + '" d="' + PROVINCE_SHAPES[c].d + '" fill="' + (active ? REGION_FILL[provRegion[c]] : '#EEF1F1') +
-            '" stroke="#0F6B73" stroke-width="0.7" vector-effect="non-scaling-stroke" style="cursor:pointer;"/>';
+            '" stroke="#304B8E" stroke-width="0.7" vector-effect="non-scaling-stroke" style="cursor:pointer;"/>';
         }).join('') +
         (ovRegion === 'ALL' ? island(hs, 'QĐ. Hoàng Sa (VN)') + island(ts, 'QĐ. Trường Sa (VN)') : '') +
         (ovHeat ? [] : points.slice()).reverse().map(function(p) { // vẽ shop Đỏ sau cùng để nằm trên
@@ -3355,7 +3473,7 @@
           var shops = d.items.filter(function(it) { return it.ma_tinh === code; });
           var low = shops.filter(function(it) { return it.so_eval.alert_level === 'RED'; }).length;
           var info = PROVINCE_NAMES[code] + ' • ' + provRegion[code] + ' • ' + shops.length + ' shop trong phạm vi của bạn • ▲ ' + low + ' SO thấp';
-          document.getElementById('ovPopup').innerHTML = '<div style="border:1px solid #85CED1;border-radius:12px;padding:12px;margin-top:8px;background:#FFFFFF;">' + escapeHtml(info) + '</div>';
+          document.getElementById('ovPopup').innerHTML = '<div style="border:1px solid #83D7EA;border-radius:12px;padding:12px;margin-top:8px;background:#FFFFFF;">' + escapeHtml(info) + '</div>';
         };
       });
       map.querySelectorAll('[data-shop]').forEach(function(el) {
@@ -3373,7 +3491,7 @@
       var box = document.getElementById('ovPopup');
       box.innerHTML = near.map(function(p) {
         var it = p.it, ev = it.so_eval;
-        return '<div style="border:1px solid #85CED1;border-radius:12px;padding:12px;margin-top:8px;background:#FFFFFF;">' +
+        return '<div style="border:1px solid #83D7EA;border-radius:12px;padding:12px;margin-top:8px;background:#FFFFFF;">' +
           '<strong>' + escapeHtml(it.ten_shop) + '</strong><div style="font-size:13px;margin:4px 0;">' + escapeHtml(it.ten_tinh) + ' • ' +
           (ev.achieve_pct === null ? 'Chưa đủ dữ liệu' : ev.achieve_pct + '% tiến độ') + ' • ' + it.actions_open + ' phiếu mở</div>' +
           getAlertBadgeHtml(ev.alert_level) + ' <button type="button" class="btn-soft" style="min-height:44px;" data-open="' + escapeHtml(it.shop_id) + '">Mở chi tiết</button></div>';
@@ -3429,7 +3547,7 @@
       }).slice(0, 10);
       var list = document.getElementById('ovShopList');
       list.innerHTML = low.length ? low.map(function(it) {
-        return '<button type="button" data-shop="' + escapeHtml(it.shop_id) + '" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;text-align:left;width:100%;min-height:56px;padding:12px;background:#FFFFFF;color:#12343B;border:1px solid #D9E8EA;border-radius:12px;cursor:pointer;font:inherit;">' +
+        return '<button type="button" data-shop="' + escapeHtml(it.shop_id) + '" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;text-align:left;width:100%;min-height:56px;padding:12px;background:#FFFFFF;color:#1B2547;border:1px solid #D9E8EA;border-radius:12px;cursor:pointer;font:inherit;">' +
           '<span><strong>' + escapeHtml(it.ten_shop) + '</strong><br><small>' + escapeHtml(it.ten_tinh) + ' • ' + it.so_eval.achieve_pct + '% tiến độ' +
           (it.actions_open ? ' • ' + it.actions_open + ' phiếu đang mở' : '') + '</small></span>' +
           getAlertBadgeHtml(it.so_eval.alert_level) + '</button>';
@@ -3469,7 +3587,7 @@
     function regionSummaryHtml(title, items, perms) {
       var s = summarizeShops(items);
       function cell(label, value) {
-        return '<span><small style="display:block;color:#47666C;">' + label + '</small><strong>' + value + '</strong></span>';
+        return '<span><small style="display:block;color:#55607F;">' + label + '</small><strong>' + value + '</strong></span>';
       }
       return '<strong style="font-size:16px;">' + escapeHtml(title) + '</strong>' +
         '<span style="display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:6px;">' +
@@ -3514,9 +3632,9 @@
       });
 
       function ratio(n, total) { return total ? n + '/' + total + ' (' + Math.round(n / total * 100) + '%)' : '—'; }
-      function cell(label, value) { return '<span><small style="display:block;color:#47666C;">' + label + '</small><strong>' + value + '</strong></span>'; }
+      function cell(label, value) { return '<span><small style="display:block;color:#55607F;">' + label + '</small><strong>' + value + '</strong></span>'; }
 
-      list.innerHTML = '<p style="font-size:13px;color:#47666C;">Xếp từ tiến độ SO thấp đến cao. Phiếu tính KTSP và FB.</p>' + rows.map(function(r) {
+      list.innerHTML = '<p style="font-size:13px;color:#55607F;">Xếp từ tiến độ SO thấp đến cao. Phiếu tính KTSP và FB.</p>' + rows.map(function(r) {
         return '<details data-key="' + escapeHtml(r.key) + '"' + (opened[r.key] ? ' open' : '') + ' style="' + box + '"><summary style="cursor:pointer;">' +
           '<strong style="font-size:16px;">' + escapeHtml(r.name) + '</strong>' +
           '<span style="display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-top:6px;">' +
@@ -3524,7 +3642,7 @@
           cell('Shop Đỏ/Cam có phiếu', ratio(r.handled, r.low)) + cell('Phiếu đã xong', ratio(r.done, r.acts)) + cell('Quá hạn', r.overdue) +
           '</span></summary>' +
           r.items.map(function(it) {
-            return '<button type="button" data-shop="' + escapeHtml(it.shop_id) + '" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:48px;margin-top:8px;text-align:left;font:inherit;color:#12343B;background:#F5FAFA;border:1px solid #D9E8EA;border-radius:12px;padding:8px 12px;cursor:pointer;"><span>' +
+            return '<button type="button" data-shop="' + escapeHtml(it.shop_id) + '" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:48px;margin-top:8px;text-align:left;font:inherit;color:#1B2547;background:#F8F7EF;border:1px solid #D9E8EA;border-radius:12px;padding:8px 12px;cursor:pointer;"><span>' +
               escapeHtml(it.ten_shop) + (it.so_eval.achieve_pct === null ? '' : ' • ' + it.so_eval.achieve_pct + '%') + '</span>' + getAlertBadgeHtml(it.so_eval.alert_level) + '</button>';
           }).join('') + '</details>';
       }).join('');
@@ -3577,9 +3695,10 @@
     function renderFinder(d, list) {
       var region = fdFill('fdRegion', 'Mọi vùng', d.filters.regions.map(function(r) { return [r, r]; }));
       var inRegion = d.items.filter(function(it) { return !region || it.vung === region; });
-      var prov = fdFill('fdProv', 'Mọi tỉnh', fdUnique(inRegion, 'ten_tinh', 'ten_tinh'));
       document.getElementById('fdPstl').classList.toggle('hidden', !d.permissions.canViewPS);
       var pstl = fdFill('fdPstl', 'Mọi PSTL', d.permissions.canViewPS ? fdUnique(inRegion, 'email_pstl', 'ten_pstl') : []);
+      var ofPstl = inRegion.filter(function(it) { return !pstl || it.email_pstl === pstl; });
+      var prov = fdFill('fdProv', 'Mọi tỉnh', fdUnique(ofPstl, 'ten_tinh', 'ten_tinh'));
       var text = fdNorm(document.getElementById('fdText').value.trim());
 
       var base = inRegion.filter(function(it) {
@@ -3589,8 +3708,8 @@
 
       var chips = document.getElementById('fdChips');
       var left = chips.scrollLeft;
-      chips.innerHTML = FD_ISSUES.map(function(f) {
-        return '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (fdIssue === f[0]) + '" style="flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #85CED1;font:inherit;color:#12343B;cursor:pointer;background:' + (fdIssue === f[0] ? '#85CED1' : '#FFFFFF') + ';">' + f[1] + ' · ' + base.filter(f[2]).length + '</button>';
+      chips.innerHTML = FD_ISSUES.filter(function(f) { return f[0] === 'ALL' || f[0] === fdIssue || base.some(f[2]); }).map(function(f) {
+        return '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (fdIssue === f[0]) + '" style="flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #83D7EA;font:inherit;color:#1B2547;cursor:pointer;background:' + (fdIssue === f[0] ? '#83D7EA' : '#FFFFFF') + ';">' + f[1] + ' · ' + base.filter(f[2]).length + '</button>';
       }).join('');
       chips.scrollLeft = left;
       chips.querySelectorAll('[data-f]').forEach(function(b) { b.onclick = function() { fdIssue = b.dataset.f; fdChanged(); }; });
@@ -3610,8 +3729,8 @@
         rows.slice(0, fdLimit).map(function(it) {
           var open = it.actions.filter(function(a) { return a.trang_thai !== 'Đã xong'; }).length;
           var over = it.actions.filter(function(a) { return a.is_overdue; }).length;
-          return '<button type="button" data-shop="' + escapeHtml(it.shop_id) + '" style="display:block;width:100%;margin-bottom:8px;text-align:left;font:inherit;color:#12343B;background:#FFFFFF;border:1px solid #D9E8EA;border-radius:12px;padding:12px;cursor:pointer;">' +
-            getAlertBadgeHtml(it.so_eval.alert_level) + '<strong style="display:block;margin-top:6px;">' + escapeHtml(it.ten_shop) + '</strong><small style="display:block;color:#47666C;">' +
+          return '<button type="button" data-shop="' + escapeHtml(it.shop_id) + '" style="display:block;width:100%;margin-bottom:8px;text-align:left;font:inherit;color:#1B2547;background:#FFFFFF;border:1px solid #D9E8EA;border-radius:12px;padding:12px;cursor:pointer;">' +
+            getAlertBadgeHtml(it.so_eval.alert_level) + '<strong style="display:block;margin-top:6px;">' + escapeHtml(it.ten_shop) + '</strong><small style="display:block;color:#55607F;">' +
             escapeHtml(it.shop_id + ' • ' + it.ten_tinh + (d.permissions.canViewPS && it.ten_pstl ? ' • ' + it.ten_pstl : '')) + '</small><small style="display:block;">' +
             (it.so_eval.achieve_pct === null ? 'Chưa đủ dữ liệu SO' : it.so_eval.achieve_pct + '% tiến độ') + ' • ' + open + ' phiếu chưa xong' + (over ? ' • ' + over + ' quá hạn' : '') + '</small></button>';
         }).join('') +
@@ -3728,8 +3847,8 @@
       if (!it) { box.innerHTML = ''; return; }
       var c = shopCoords(it), km = distanceKm(it.shop_id);
       var query = c ? c.lat + ',' + c.lng : it.ten_shop + ' ' + (it.dia_chi || '');
-      var btn = 'display:inline-block;min-height:44px;padding:0 14px;margin:6px 6px 0 0;border-radius:12px;border:1px solid #85CED1;background:#FFFFFF;color:#12343B;font:inherit;line-height:42px;cursor:pointer;text-decoration:none;';
-      box.innerHTML = '<div style="border:1px solid #85CED1;border-radius:12px;padding:12px;background:#F5FAFA;"><strong>' + escapeHtml(it.shop_id + ' • ' + it.ten_shop) + '</strong>' +
+      var btn = 'display:inline-block;min-height:44px;padding:0 14px;margin:6px 6px 0 0;border-radius:12px;border:1px solid #83D7EA;background:#FFFFFF;color:#1B2547;font:inherit;line-height:42px;cursor:pointer;text-decoration:none;';
+      box.innerHTML = '<div style="border:1px solid #83D7EA;border-radius:12px;padding:12px;background:#F8F7EF;"><strong>' + escapeHtml(it.shop_id + ' • ' + it.ten_shop) + '</strong>' +
         '<div style="font-size:13px;margin:4px 0;">' + escapeHtml(it.dia_chi || '') + (km === Infinity ? '' : ' • cách bạn ' + distanceText(km)) + '</div>' +
         (c ? '' : '<div style="font-size:13px;color:#C93C37;">Shop này chưa có tọa độ hợp lệ, không tính được khoảng cách.</div>') +
         getAlertBadgeHtml(it.so_eval.alert_level) + '<div><button type="button" data-map style="' + btn + '">Xem bản đồ</button>' +
@@ -3846,7 +3965,7 @@
       if (!d.permissions.canViewPS) rgMode = 'area';
       var modes = document.getElementById('rgModes');
       modes.innerHTML = !d.permissions.canViewPS ? '' : [['area', 'Theo vùng / tỉnh'], ['pstl', 'Theo PSTL']].map(function(m) {
-        return '<button type="button" data-m="' + m[0] + '" aria-pressed="' + (rgMode === m[0]) + '" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #85CED1;font:inherit;color:#12343B;cursor:pointer;background:' + (rgMode === m[0] ? '#85CED1' : '#FFFFFF') + ';">' + m[1] + '</button>';
+        return '<button type="button" data-m="' + m[0] + '" aria-pressed="' + (rgMode === m[0]) + '" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #83D7EA;font:inherit;color:#1B2547;cursor:pointer;background:' + (rgMode === m[0] ? '#83D7EA' : '#FFFFFF') + ';">' + m[1] + '</button>';
       }).join('');
       modes.querySelectorAll('[data-m]').forEach(function(b) {
         b.onclick = function() { rgMode = b.dataset.m; renderRegions(); };
@@ -3867,7 +3986,7 @@
             return '<details data-key="' + escapeHtml(key) + '"' + (opened[key] ? ' open' : '') + ' style="' + box + 'margin-top:8px;"><summary style="cursor:pointer;">' +
               regionSummaryHtml(name, provinces[name], d.permissions) + '</summary>' +
               provinces[name].map(function(it) {
-                return '<button type="button" data-shop="' + escapeHtml(it.shop_id) + '" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:48px;margin-top:8px;text-align:left;font:inherit;color:#12343B;background:#F5FAFA;border:1px solid #D9E8EA;border-radius:12px;padding:8px 12px;cursor:pointer;"><span>' +
+                return '<button type="button" data-shop="' + escapeHtml(it.shop_id) + '" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:48px;margin-top:8px;text-align:left;font:inherit;color:#1B2547;background:#F8F7EF;border:1px solid #D9E8EA;border-radius:12px;padding:8px 12px;cursor:pointer;"><span>' +
                   escapeHtml(it.ten_shop) + (it.so_eval.achieve_pct === null ? '' : ' • ' + it.so_eval.achieve_pct + '%') + '</span>' + getAlertBadgeHtml(it.so_eval.alert_level) + '</button>';
               }).join('') + '</details>';
           }).join('') + '</details>';
@@ -4107,7 +4226,7 @@
       document.getElementById('evTarget').innerHTML = targets.map(function(t) {
         return '<option value="' + escapeHtml(t.id) + '">' + escapeHtml(t.name) + '</option>';
       }).join('') || '<option value="">Shop chưa có người được phân công</option>';
-      var style = 'width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;';
+      var style = 'width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#1B2547;';
       var html = EVAL_LABELS[evalData.type].map(function(c) {
         return '<label>' + c[1] + ' (%)<input data-score="' + c[0] + '" inputmode="decimal" placeholder="0–100" style="' + style + '"></label>';
       }).join('');
@@ -4165,7 +4284,7 @@
       var modes = document.getElementById('evModes');
       var list = isAdmin ? [['history', 'Lịch sử & tổng hợp']] : [['form', 'Chấm mới'], ['history', 'Lịch sử & tổng hợp']];
       modes.innerHTML = list.map(function(m) {
-        return '<button type="button" data-m="' + m[0] + '" aria-pressed="' + (mode === m[0]) + '" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #85CED1;font:inherit;color:#12343B;cursor:pointer;background:' + (mode === m[0] ? '#85CED1' : '#FFFFFF') + ';">' + m[1] + '</button>';
+        return '<button type="button" data-m="' + m[0] + '" aria-pressed="' + (mode === m[0]) + '" style="min-height:44px;padding:0 14px;border-radius:12px;border:1px solid #83D7EA;font:inherit;color:#1B2547;cursor:pointer;background:' + (mode === m[0] ? '#83D7EA' : '#FFFFFF') + ';">' + m[1] + '</button>';
       }).join('');
       modes.querySelectorAll('[data-m]').forEach(function(b) { b.onclick = function() { showEvalMode(b.dataset.m); }; });
       document.getElementById('evForm').classList.toggle('hidden', mode !== 'form');
@@ -4216,7 +4335,7 @@
               return '<div style="border-top:1px solid #EEF5F6;padding:8px 0;font-size:13px;"><div><strong>' + e.tong_diem + '%</strong> • ' + escapeHtml(e.thoi_gian.slice(0, 16) + ' • ' + e.ten_shop) + '</div><div>' +
                 labels.map(function(c) { return c[1] + ': ' + e[c[0]] + '%'; }).join(' · ') +
                 (e.loai === 'PS' ? ' · Trống quầy/thiếu SP: ' + (e.trong_quay === 'Có' || e.thieu_sp === 'Có' ? 'Có' : 'Không') : '') +
-                '</div><div style="color:#47666C;">Người chấm: ' + escapeHtml(e.nguoi_cham) + (e.ghi_chu ? ' • ' + escapeHtml(e.ghi_chu) : '') + '</div>' + photoButton('eval', e.eval_id, e.so_anh) + '</div>';
+                '</div><div style="color:#55607F;">Người chấm: ' + escapeHtml(e.nguoi_cham) + (e.ghi_chu ? ' • ' + escapeHtml(e.ghi_chu) : '') + '</div>' + photoButton('eval', e.eval_id, e.so_anh) + '</div>';
             }).join('') + '</details>';
         }).join('');
       document.getElementById('evSummary').innerHTML = html || 'Chưa có phiếu chấm trong tháng này.';
@@ -4231,7 +4350,7 @@
       var text = p.avg === null
         ? '○ Chưa đủ 3 tháng dữ liệu (' + p.count + '/3)'
         : (p.eligible ? '✓ Đạt mức đầu tư PS' : '✕ Chưa đạt mức đầu tư PS') + ' • TB ' + formatTrieu(p.avg) + '/tháng';
-      return '<strong style="color:' + (p.eligible ? '#23845A' : '#47666C') + ';">' + text + '</strong><br><small>Kỳ ' + p.months[0] + ' đến ' + p.months[2] + ' • Tối thiểu ' + formatTrieu(p.min) + '</small>';
+      return '<strong style="color:' + (p.eligible ? '#23845A' : '#55607F') + ';">' + text + '</strong><br><small>Kỳ ' + p.months[0] + ' đến ' + p.months[2] + ' • Tối thiểu ' + formatTrieu(p.min) + '</small>';
     }
 
     function renderInvest() {
@@ -4247,7 +4366,7 @@
         var rows = items.filter(function(it) { return g[2](it.ps_invest); });
         return '<details data-key="' + g[0] + '"' + (open[g[0]] ? ' open' : '') + '><summary style="cursor:pointer;min-height:44px;"><strong>' + g[1] + ': ' + rows.length + ' shop</strong></summary>' +
           rows.map(function(it) {
-            return '<button type="button" data-shop="' + escapeHtml(it.shop_id) + '" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;width:100%;min-height:48px;margin-bottom:8px;text-align:left;font:inherit;color:#12343B;background:#F5FAFA;border:1px solid #D9E8EA;border-radius:12px;padding:8px 12px;cursor:pointer;"><span>' + escapeHtml(it.ten_shop) + '</span><strong>' + (it.ps_invest.avg === null ? it.ps_invest.count + '/3 tháng' : formatTrieu(it.ps_invest.avg)) + '</strong></button>';
+            return '<button type="button" data-shop="' + escapeHtml(it.shop_id) + '" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;width:100%;min-height:48px;margin-bottom:8px;text-align:left;font:inherit;color:#1B2547;background:#F8F7EF;border:1px solid #D9E8EA;border-radius:12px;padding:8px 12px;cursor:pointer;"><span>' + escapeHtml(it.ten_shop) + '</span><strong>' + (it.ps_invest.avg === null ? it.ps_invest.count + '/3 tháng' : formatTrieu(it.ps_invest.avg)) + '</strong></button>';
           }).join('') + '</details>';
       }).join('') + '</div>';
       box.querySelectorAll('[data-shop]').forEach(function(b) { b.onclick = function() { openSoAlertDetailModal(b.dataset.shop); }; });
@@ -4644,6 +4763,7 @@
       populateAlertCascadingFilters();
       document.getElementById('alertProvinceSelect').value = 'ALL';
       document.getElementById('alertPstlSelect').value = 'ALL';
+      populateAlertCascadingFilters();
       document.getElementById('alertRsSelect').value = 'ALL';
       syncLevelCardsHighlight();
       applySoAlertFilters();
@@ -6317,6 +6437,7 @@
       populateCascadingSubFilters();
       document.getElementById('shopProvinceSelect').value = 'ALL';
       document.getElementById('shopPstlSelect').value = 'ALL';
+      populateCascadingSubFilters();
       document.getElementById('shopRsSelect').value = 'ALL';
       applyShopFilters();
     }
@@ -6530,6 +6651,7 @@
       populatePsCascadingFilters('region');
       document.getElementById('psProvinceSelect').value = 'ALL';
       document.getElementById('psPstlSelect').value = 'ALL';
+      populatePsCascadingFilters();
       populatePsCascadingFilters('province');
       document.getElementById('psShopSelect').value = 'ALL';
       applyPsFilters();
@@ -8104,6 +8226,96 @@
       hidden = now;
     }).observe(sec, {attributes:true, attributeFilter:['class']});
   });
+})();
+</script>
+<script id="ui-fresh-js">
+(function(){
+  // Nút Hiện/Ẩn mật khẩu
+  ['loginPassword','otpNewPassword'].forEach(function(id){
+    var i=document.getElementById(id); if(!i) return;
+    var w=document.createElement('div'); w.className='pw-wrap'; i.parentNode.insertBefore(w,i); w.appendChild(i);
+    var b=document.createElement('button'); b.type='button'; b.className='pw-toggle'; b.textContent='Hiện';
+    b.onclick=function(){var s=i.type==='password'; i.type=s?'text':'password'; b.textContent=s?'Ẩn':'Hiện';};
+    w.appendChild(b);
+  });
+  // Số liệu nảy nhẹ khi thay đổi (không sửa giá trị)
+  var mo=new MutationObserver(function(list){list.forEach(function(m){var e=m.target;e.classList.remove('fresh-pop');void e.offsetWidth;e.classList.add('fresh-pop');});});
+  document.querySelectorAll('.stat-value').forEach(function(e){mo.observe(e,{childList:true});});
+  // Đưa tab đang chọn vào giữa thanh dưới
+  var nav=document.getElementById('mobileBottomNav');
+  if(nav) nav.addEventListener('click',function(ev){var t=ev.target.closest('.bottom-tab-item'); if(t) nav.scrollTo({left:t.offsetLeft-(nav.clientWidth-t.offsetWidth)/2,behavior:'smooth'});});
+})();
+</script>
+<script id="ui-more-js">
+(function(){
+  var root=document.documentElement, mq=window.matchMedia('(prefers-color-scheme: dark)');
+  function saved(){try{return localStorage.getItem('ps_theme');}catch(e){return null;}}
+  var btns=[];
+  function apply(t){root.dataset.theme=t; btns.forEach(function(b){b.textContent=(t==='dark'?'☀️':'🌙')+(b.dataset.long?(t==='dark'?' Chế độ sáng':' Chế độ tối'):'');});}
+  function makeBtn(parent,long){var b=document.createElement('button'); b.type='button'; b.className='btn-soft theme-btn'; b.setAttribute('aria-label','Đổi chế độ sáng/tối'); if(long) b.dataset.long='1';
+    b.onclick=function(){var t=root.dataset.theme==='dark'?'light':'dark'; try{localStorage.setItem('ps_theme',t);}catch(e){} apply(t);}; btns.push(b); if(parent) parent.appendChild(b); return b;}
+  var nav=document.getElementById('mobileBottomNav');
+  var sheet=document.createElement('div'); sheet.className='more-sheet';
+  sheet.innerHTML='<div class="more-panel" role="dialog" aria-label="Thêm mục"><div class="more-grid"></div></div>';
+  document.body.appendChild(sheet);
+  var panel=sheet.firstChild, grid=panel.firstChild;
+  function close(){sheet.classList.remove('open');}
+  sheet.onclick=function(e){if(e.target===sheet) close();};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape') close();});
+  makeBtn(document.querySelector('.mobile-topbar > div:last-child'),false);
+  makeBtn(document.querySelector('.sidebar-footer'),true);
+  makeBtn(panel,true);
+  var more=document.createElement('button'); more.type='button'; more.className='bottom-tab-item more-tab';
+  more.innerHTML='<svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>Thêm</span>';
+  var PRIORITY=['overview','alerts','shops','region'];
+  function items(){return Array.prototype.slice.call(nav.querySelectorAll('[data-nav-id]'));}
+  function sync(){more.classList.toggle('active',!!nav.querySelector('.nav-extra.active'));}
+  function build(){
+    var all=items(); if(all.length<=5){more.remove(); return;}
+    var rank=function(b){var i=PRIORITY.indexOf(b.dataset.navId); return i<0?99:i;};
+    var main=all.slice().sort(function(a,b){return rank(a)-rank(b);}).slice(0,4);
+    all.forEach(function(b){b.classList.toggle('nav-extra',main.indexOf(b)<0);});
+    nav.appendChild(more); sync();
+  }
+  more.onclick=function(){
+    grid.innerHTML='';
+    nav.querySelectorAll('.nav-extra').forEach(function(src){
+      var c=document.createElement('button'); c.type='button'; c.innerHTML=src.innerHTML; if(src.classList.contains('active')) c.className='active';
+      c.onclick=function(){close(); src.click();}; grid.appendChild(c);});
+    sheet.classList.add('open');
+  };
+  new MutationObserver(function(l){
+    if(l.some(function(m){return m.type==='childList' && Array.prototype.some.call(m.addedNodes,function(n){return n!==more;});})) build(); else sync();
+  }).observe(nav,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  build();
+  apply(saved()||(mq.matches?'dark':'light'));
+  if(mq.addEventListener) mq.addEventListener('change',function(e){if(!saved()) apply(e.matches?'dark':'light');});
+})();
+</script>
+<script id="ui-pstl-first">
+(function(){
+  function el(id){return document.getElementById(id);}
+  // Mục 1: ô PSTL đứng trước ô Tỉnh
+  ['shop','ps','alert'].forEach(function(k){
+    var a=el(k+'PstlSelect'), b=el(k+'ProvinceSelect'); if(!a||!b) return;
+    var fa=a.closest('.filter-field'), fb=b.closest('.filter-field'); fb.parentNode.insertBefore(fa,fb);
+  });
+  // Danh sách tỉnh chỉ còn tỉnh có shop của PSTL đang chọn
+  function narrow(k,items){
+    var v=el(k+'PstlSelect').value, sel=el(k+'ProvinceSelect'); if(!v||v==='ALL') return;
+    var ok={}; (items||[]).forEach(function(i){if(i.email_pstl===v) ok[i.ma_tinh]=1;});
+    Array.prototype.slice.call(sel.options).forEach(function(o){if(o.value!=='ALL'&&!ok[o.value]) o.remove();});
+    sel.options[0].textContent='Tất cả tỉnh/thành ('+(sel.options.length-1)+')';
+  }
+  var shop=window.populateCascadingSubFilters, al=window.populateAlertCascadingFilters, ps=window.populatePsCascadingFilters;
+  window.populateCascadingSubFilters=function(){shop(); if(directoryCache) narrow('shop',directoryCache.shops);};
+  window.populateAlertCascadingFilters=function(){al(); if(alertsCache) narrow('alert',alertsCache.items);};
+  window.populatePsCascadingFilters=function(level){if(!directoryCache) return; ps('region'); narrow('ps',directoryCache.filters.psShops); ps('shop');};
+  el('shopPstlSelect').onchange=function(){populateCascadingSubFilters(); applyShopFilters();};
+  el('alertPstlSelect').onchange=function(){populateAlertCascadingFilters(); applySoAlertFilters();};
+  // Mục 2: khối SO trung bình 3 tháng nằm dưới các thẻ cảnh báo
+  var box=el('alInvest'), card=el('alertCountGray'), grid=card&&card.closest('.stats-grid');
+  if(box&&grid) grid.parentNode.insertBefore(box,grid.nextSibling);
 })();
 </script>
 </body>
