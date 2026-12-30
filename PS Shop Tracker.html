@@ -4398,15 +4398,29 @@ textarea.form-control{height:auto}
       return (it.so_history || []).filter(function(p) { return p.m <= last; });
     }
 
+    function soNum(v) {
+      return v === null || v === undefined || v === '' || isNaN(Number(v)) ? '—' : Number(v).toLocaleString('vi-VN');
+    }
+
     function trendHtml(it) {
-      var x = historyUpTo(it).slice(-6);
+      var x = historyUpTo(it).slice(-12);
       if (x.length < 2) return '';
-      var max = Math.max.apply(null, x.map(function(p) { return p.v; })) || 1;
+      var vals = x.map(function(p) { return p.v; }), max = Math.max.apply(null, vals), min = Math.min.apply(null, vals), n = x.length;
+      var px = function(i) { return 22 + i * 276 / (n - 1); };
+      var py = function(v) { return max === min ? 55 : 24 + (max - v) * 62 / (max - min); };
+      var tr = function(v) { return Math.round(v / 1000000).toLocaleString('vi-VN'); };
+      var line = x.map(function(p, i) { return px(i).toFixed(1) + ',' + py(p.v).toFixed(1); }).join(' ');
+      var marks = x.map(function(p, i) {
+        // Chỉ ghi số ở điểm đầu, cuối, cao nhất, thấp nhất khi có nhiều tháng
+        var label = n <= 4 || i === 0 || i === n - 1 || p.v === max || p.v === min;
+        return '<circle cx="' + px(i) + '" cy="' + py(p.v) + '" r="3.5" fill="var(--teal)"><title>T' + Number(p.m.slice(5)) + ': ' + tr(p.v) + '</title></circle>' +
+          (label ? '<text x="' + px(i) + '" y="' + (py(p.v) - 9) + '" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-primary)">' + tr(p.v) + '</text>' : '') +
+          (n <= 6 || (n - 1 - i) % 2 === 0 ? '<text x="' + px(i) + '" y="108" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">T' + Number(p.m.slice(5)) + '</text>' : '');
+      }).join('');
       return '<div style="margin-top:12px;"><strong>Xu hướng SO (triệu)</strong>' +
         (isFalling(it) ? ' <span style="color:var(--red);font-weight:700;">↘ Giảm 2 tháng liên tiếp</span>' : '') +
-        '<div style="display:flex;align-items:flex-end;gap:8px;margin-top:8px;">' + x.map(function(p) {
-          return '<div style="flex:1;min-width:0;text-align:center;font-size:11px;"><div>' + Math.round(p.v / 1000000) + '</div><div style="height:' + Math.max(4, Math.round(p.v / max * 56)) + 'px;background:var(--teal);border-radius:6px 6px 2px 2px;"></div><div>T' + Number(p.m.slice(5)) + '</div></div>';
-        }).join('') + '</div></div>';
+        '<svg viewBox="0 0 320 112" style="display:block;width:100%;max-width:520px;margin-top:6px;" role="img" aria-label="Biểu đồ đường SO ' + n + ' tháng">' +
+        '<polyline points="' + line + '" fill="none" stroke="var(--teal)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' + marks + '</svg></div>';
     }
 
     // ===== BƯỚC 24B: SO TRƯỚC VÀ SAU PHIẾU KTSP / FB =====
@@ -4472,6 +4486,7 @@ textarea.form-control{height:auto}
     }
 
     function investHtml(p) {
+      if (p.avg !== null && p.eligible) return ''; // đạt mức thì không cần hiển thị
       var text = p.avg === null
         ? '○ Chưa đủ 3 tháng dữ liệu (' + p.count + '/3)'
         : (p.eligible ? '✓ Trên mức đầu tư' : '⚠ Low performance') + ' • TB ' + formatTrieu(p.avg) + '/tháng';
@@ -5039,15 +5054,15 @@ textarea.form-control{height:auto}
 
         var numbersHtml = '';
         if (lv === 'GRAY') {
-          var actStr = ev.so_thuc_te !== null ? ('Thực tế: <strong>' + escapeHtml(ev.so_thuc_te) + '</strong>') : 'Thực tế: —';
+          var actStr = ev.so_thuc_te !== null ? ('Thực tế: <strong>' + soNum(ev.so_thuc_te) + '</strong>') : 'Thực tế: —';
           numbersHtml =
             '<div>' + actStr + '</div>' +
             '<div style="font-size:12px;color:var(--gray);font-style:italic;">KH tháng: Chưa có</div>';
         } else {
-          var gapStr = ev.gap_so >= 0 ? ('+' + ev.gap_so) : String(ev.gap_so);
+          var gapStr = ev.gap_so >= 0 ? ('+' + soNum(ev.gap_so)) : String(soNum(ev.gap_so));
           numbersHtml =
-            '<div style="font-size:13.5px;"><strong>' + escapeHtml(ev.so_thuc_te) + '</strong> / <strong>' + escapeHtml(ev.so_ke_hoach_tien_do) + '</strong> <span style="font-size:11.5px;color:var(--text-secondary);">SO</span></div>' +
-            '<div style="font-size:11.5px;color:var(--text-secondary);">KH cả tháng: ' + escapeHtml(ev.so_ke_hoach) + ' (' + gapStr + ')</div>';
+            '<div style="font-size:13.5px;"><strong>' + soNum(ev.so_thuc_te) + '</strong> / <strong>' + soNum(ev.so_ke_hoach_tien_do) + '</strong></div>' +
+            '<div style="font-size:11.5px;color:var(--text-secondary);">KH cả tháng: ' + soNum(ev.so_ke_hoach) + ' (' + gapStr + ')</div>';
         }
 
         var pctBarHtml = '';
@@ -5122,8 +5137,8 @@ textarea.form-control{height:auto}
         card.dataset.acts = item.shop_id;
 
         var mobileNumbersLine = (lv === 'GRAY')
-          ? 'Thực tế: <strong>' + (ev.so_thuc_te !== null ? escapeHtml(ev.so_thuc_te) : '—') + '</strong> • <em>Chưa có KH tháng</em>'
-          : 'Thực tế: <strong>' + escapeHtml(ev.so_thuc_te) + '</strong> / KH tiến độ: <strong>' + escapeHtml(ev.so_ke_hoach_tien_do) + '</strong> (KH tháng: ' + escapeHtml(ev.so_ke_hoach) + ')';
+          ? 'Thực tế: <strong>' + (ev.so_thuc_te !== null ? soNum(ev.so_thuc_te) : '—') + '</strong> • <em>Chưa có KH tháng</em>'
+          : 'Thực tế: <strong>' + soNum(ev.so_thuc_te) + '</strong> / KH tiến độ: <strong>' + soNum(ev.so_ke_hoach_tien_do) + '</strong> (KH tháng: ' + soNum(ev.so_ke_hoach) + ')';
 
         card.innerHTML =
           '<div class="shop-card-top">' +
@@ -5172,25 +5187,14 @@ textarea.form-control{height:auto}
         formulaBox.innerHTML = '<strong>○ Chưa có bản ghi SO:</strong> Điểm bán này chưa được nhập số liệu trong kỳ <strong>' + escapeHtml(item.thang) + '</strong> nên được xếp vào nhóm <strong>Xám (Thiếu kế hoạch)</strong>.';
       } else if (ev.alert_level === 'GRAY') {
         formulaBox.className = 'alert-box alert-warning';
-        formulaBox.innerHTML = '<strong>○ Thiếu chỉ tiêu kế hoạch:</strong> Đã ghi nhận SO thực tế = <strong>' + escapeHtml(ev.so_thuc_te) + '</strong> (chốt ngày ' + escapeHtml(ev.ngay_du_lieu) + ') nhưng chưa có SO kế hoạch tháng.';
-      } else if (ev.isPartialMonth) {
-        formulaBox.className = 'alert-box ' + (ev.alert_level === 'RED' ? 'alert-error' : (ev.alert_level === 'ORANGE' ? 'alert-warning' : 'alert-success'));
-        formulaBox.innerHTML =
-          '<div><strong>⏱ Cách tính tiến độ khi tháng chưa kết thúc (' + ev.dataDay + '/' + ev.daysInMonth + ' ngày — chốt ' + escapeHtml(ev.ngay_du_lieu) + '):</strong></div>' +
-          '<div style="font-size:12.5px;">• SO KH tiến độ = ' + ev.so_ke_hoach + ' × (' + ev.dataDay + ' / ' + ev.daysInMonth + ') = <strong>' + ev.so_ke_hoach_tien_do + ' SO</strong></div>' +
-          '<div style="font-size:12.5px;">• % Đạt tiến độ = ' + ev.so_thuc_te + ' / ' + ev.so_ke_hoach_tien_do + ' = <strong>' + ev.achieve_pct.toFixed(1) + '%</strong> (Chênh lệch: <strong>' + (ev.gap_so >= 0 ? '+' + ev.gap_so : ev.gap_so) + ' SO</strong>)</div>';
+        formulaBox.innerHTML = '<strong>○ Thiếu chỉ tiêu kế hoạch:</strong> Đã ghi nhận SO thực tế = <strong>' + soNum(ev.so_thuc_te) + '</strong> (chốt ngày ' + escapeHtml(ev.ngay_du_lieu) + ') nhưng chưa có SO kế hoạch tháng.';
       } else {
-        formulaBox.className = 'alert-box ' + (ev.alert_level === 'RED' ? 'alert-error' : (ev.alert_level === 'ORANGE' ? 'alert-warning' : 'alert-success'));
-        formulaBox.innerHTML =
-          '<div><strong>✓ Tháng đã kết thúc đủ ' + ev.daysInMonth + '/' + ev.daysInMonth + ' ngày (chốt ' + escapeHtml(ev.ngay_du_lieu) + '):</strong></div>' +
-          '<div style="font-size:12.5px;">• % Đạt cả tháng = ' + ev.so_thuc_te + ' / ' + ev.so_ke_hoach + ' = <strong>' + ev.achieve_pct.toFixed(1) + '%</strong> (Chênh lệch: <strong>' + (ev.gap_so >= 0 ? '+' + ev.gap_so : ev.gap_so) + ' SO</strong>)</div>';
+        formulaBox.className = 'hidden'; // đã có thanh tiến độ bên dưới
       }
 
       var metrics = [
-        { label: 'SO Kế hoạch cả tháng', val: ev.so_ke_hoach !== null ? (ev.so_ke_hoach + ' SO') : 'Chưa có' },
-        { label: 'SO KH theo tiến độ ngày', val: ev.so_ke_hoach_tien_do !== null ? (ev.so_ke_hoach_tien_do + ' SO (' + ev.dataDay + '/' + ev.daysInMonth + ' ngày)') : '—' },
-        { label: 'SO Thực tế lũy kế', val: ev.so_thuc_te !== null ? (ev.so_thuc_te + ' SO') : '—' },
-        { label: 'Tỷ lệ hoàn thành', val: ev.achieve_pct !== null ? (ev.achieve_pct.toFixed(1) + '% (' + ev.alert_label + ')') : 'Thiếu kế hoạch' }
+        { label: 'SO Kế hoạch cả tháng', val: ev.so_ke_hoach !== null ? (soNum(ev.so_ke_hoach) + '') : 'Chưa có' },
+        { label: ev.dataDay >= ev.daysInMonth || !ev.ngay_du_lieu ? 'SO Thực tế' : 'SO Thực tế đến ngày ' + ev.ngay_du_lieu, val: ev.so_thuc_te !== null ? (soNum(ev.so_thuc_te) + '') : '—' }
       ];
       if (perms.canViewPS) {
         metrics.push({ label: 'PSTL phụ trách bán hàng', val: item.ten_pstl });
@@ -5204,6 +5208,21 @@ textarea.form-control{height:auto}
         d.innerHTML = '<div class="detail-item-label">' + escapeHtml(m.label) + '</div><div class="detail-item-val">' + escapeHtml(m.val) + '</div>';
         mGrid.appendChild(d);
       });
+      // Thanh % tiến độ
+      var bar = document.createElement('div');
+      bar.style.gridColumn = '1 / -1';
+      var pct = ev.achieve_pct;
+      if (pct === null) {
+        bar.innerHTML = '<div class="detail-item-label">Tiến độ</div><div class="detail-item-val">Thiếu kế hoạch</div>';
+      } else {
+        var color = ev.alert_level === 'RED' ? 'var(--red)' : (ev.alert_level === 'ORANGE' ? 'var(--orange)' : 'var(--green)');
+        bar.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;"><span class="detail-item-label">Tiến độ' + (ev.dataDay < ev.daysInMonth ? ' (ngày ' + ev.dataDay + '/' + ev.daysInMonth + ')' : ' cả tháng') + '</span>' +
+          '<strong style="font-size:20px;color:' + color + ';">' + pct.toFixed(1) + '%</strong></div>' +
+          '<div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.min(100, Math.round(pct)) + '" style="height:12px;border-radius:99px;background:var(--border-color);overflow:hidden;margin:6px 0;">' +
+          '<div class="so-progress-fill" style="height:100%;border-radius:99px;width:' + Math.max(0, Math.min(100, pct)) + '%;background:' + color + ';"></div></div>' +
+          '<div style="font-size:12.5px;font-weight:700;color:' + color + ';">' + escapeHtml(ev.alert_label) + '</div>';
+      }
+      mGrid.insertBefore(bar, mGrid.children[2] || null); // ngay dưới SO thực tế
 
       var psWrap = document.getElementById('alertModalPsWrap');
       if (!perms.canViewPS) {
@@ -7417,7 +7436,7 @@ textarea.form-control{height:auto}
         var found = al.ok && al.items.filter(function(x) { return x.shop_id === args[1]; })[0];
         if (!found) return { ok: false, message: 'Điểm bán nằm ngoài phạm vi của bạn.' };
         var members = al.permissions.canViewPS ? (found.ps_members || []) : [];
-        return { ok: true, so_history: (found.so_history || []).slice(-6), hasCourseSheet: true,
+        return { ok: true, so_history: (found.so_history || []).slice(-12), hasCourseSheet: true,
           actions: (found.actions || []).map(function(a) { return { thang: a.thang, loai: a.loai, trang_thai: a.trang_thai, han_xu_ly: a.han_xu_ly, ghi_chu: a.ghi_chu, nguoi_phu_trach: a.ten_nguoi_phu_trach, nguoi_tao: a.ten_nguoi_tao }; }),
           ps: members.map(function(p) { return { ps_id: p.ps_id, ho_ten: p.ho_ten, courses: [],
             scores: (window.__mockScores || []).filter(function(s) { return s.ps_id === p.ps_id; }) }; }) };
