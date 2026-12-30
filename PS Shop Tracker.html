@@ -1414,7 +1414,7 @@ textarea.form-control{height:auto}
 .auth-tab-btn.active,.sub-tab-btn.active{background:#fff;color:var(--teal-dark);box-shadow:0 2px 8px rgba(48,75,142,.14)}
 .main-area .sub-tab-btn.active{background:var(--teal-dark);color:#fff}
 .pw-wrap{position:relative}.pw-wrap .form-control{padding-right:64px}
-.pw-toggle{position:absolute;right:4px;top:4px;height:40px;min-width:52px;border:0;background:none;color:var(--teal);font:600 13px inherit;cursor:pointer}
+.pw-toggle{position:absolute;right:4px;top:4px;height:40px;min-width:52px;border:0;background:none;color:var(--teal);font-family:inherit;font-weight:600;font-size:13px;cursor:pointer}
 .nav-item.active{background:var(--teal-dark);color:#fff}
 .nav-icon{transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
 .active>.nav-icon{transform:scale(1.14)}
@@ -1458,7 +1458,7 @@ textarea.form-control{height:auto}
  .more-panel{position:absolute;left:0;right:0;bottom:0;background:var(--bg-card);border-radius:28px 28px 0 0;padding:12px 16px calc(20px + env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.9,.3,1);max-height:80dvh;overflow-y:auto}
  .more-sheet.open .more-panel{transform:none}
  .more-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 12px}
- .more-grid button{min-height:84px;border:0;border-radius:18px;background:var(--aqua-subtle);color:var(--text-primary);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:600 12.5px inherit}
+ .more-grid button{min-height:84px;border:0;border-radius:18px;background:var(--aqua-subtle);color:var(--text-primary);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-family:inherit;font-weight:600;font-size:12.5px}
  .more-grid button.active{background:#83D7EA;color:#101C40}
  .more-panel>.theme-btn{width:100%;height:48px;background:var(--aqua-subtle);color:var(--text-primary);font-size:14px}
 }
@@ -1508,6 +1508,16 @@ textarea.form-control{height:auto}
  #fdChips{flex-wrap:wrap;overflow:visible!important}
  #fdChips button{flex:1 0 auto!important;padding:0 10px!important;font-size:14px!important}
 }
+</style>
+<style id="ui-todo">
+.q-acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:8px}
+.q-acts>*{white-space:nowrap;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--border-color);background:var(--aqua-subtle);color:var(--text-primary);font-family:inherit;font-weight:600;font-size:13px;text-decoration:none;cursor:pointer;padding:0 4px}
+.todo{border:1px solid var(--border-color);border-radius:16px;padding:12px;background:var(--bg-card)}
+.todo-main{display:block;width:100%;border:0;background:none;text-align:left;font:inherit;color:var(--text-primary);cursor:pointer;min-height:48px}
+.todo-main small{display:block;color:var(--text-secondary)}
+.upd{font-size:12px;color:var(--text-secondary);margin:0 0 10px}
+.sk{height:96px;border-radius:16px;background:var(--border-color);animation:sk 1s ease-in-out infinite alternate}
+@keyframes sk{to{opacity:.45}}
 </style>
 </head>
 <body>
@@ -4893,6 +4903,7 @@ textarea.form-control{height:auto}
         card.className = 'shop-card-item';
         if (lv === 'RED') card.style.borderColor = '#F0B9B7';
         card.onclick = function() { openSoAlertDetailModal(item.shop_id); };
+        card.dataset.acts = item.shop_id;
 
         var mobileNumbersLine = (lv === 'GRAY')
           ? 'Thực tế: <strong>' + (ev.so_thuc_te !== null ? escapeHtml(ev.so_thuc_te) : '—') + '</strong> • <em>Chưa có KH tháng</em>'
@@ -8316,6 +8327,97 @@ textarea.form-control{height:auto}
   // Mục 2: khối SO trung bình 3 tháng nằm dưới các thẻ cảnh báo
   var box=el('alInvest'), card=el('alertCountGray'), grid=card&&card.closest('.stats-grid');
   if(box&&grid) grid.parentNode.insertBefore(box,grid.nextSibling);
+})();
+</script>
+<script id="ui-todo-js">
+(function(){
+  function el(i){return document.getElementById(i);}
+  var shown=5;
+  function find(id){return alertsCache&&alertsCache.items.filter(function(x){return x.shop_id===id;})[0];}
+  function acts(it){
+    var row=document.createElement('div'); row.className='q-acts';
+    row.onclick=function(e){e.stopPropagation();};
+    var c=shopCoords(it), html='';
+    var ps=alertsCache.permissions.canViewPS?(it.ps_members||[]).filter(function(p){return p.so_dien_thoai;}):[];
+    ps.slice(0,2).forEach(function(p){
+      var name=String(p.ho_ten||'PS').trim().split(' ').pop();
+      html+='<a href="tel:'+escapeHtml(String(p.so_dien_thoai).replace(/[^0-9+]/g,''))+'">📞 '+escapeHtml(name)+'</a>';});
+    var dest=c?c.lat+','+c.lng:[it.ten_shop,it.dia_chi,it.ten_tinh].filter(Boolean).join(', ');
+    html+='<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(dest)+'">🧭 Chỉ đường</a>';
+    if((alertsCache.creatableTypes||[]).length) html+='<button type="button">＋ Phiếu</button>';
+    row.innerHTML=html;
+    var b=row.querySelector('button'); if(b) b.onclick=function(){openCreateActionModal(it.shop_id);};
+    return row;
+  }
+  // Việc cần làm: Đỏ/Cam hoặc có phiếu quá hạn, gần nhất đứng trước
+  function todo(){
+    if(!alertsCache||el('ovShopCard').classList.contains('hidden')) return;
+    var rank={RED:0,ORANGE:1,GRAY:2,GREEN:3};
+    var rows=alertsCache.items.filter(function(it){var l=it.so_eval.alert_level; return l==='RED'||l==='ORANGE'||(it.actions||[]).some(function(a){return a.is_overdue;});});
+    rows.forEach(function(it){it._km=distanceKm(it.shop_id);});
+    rows.sort(function(a,b){return (a._km===b._km?0:a._km-b._km)||rank[a.so_eval.alert_level]-rank[b.so_eval.alert_level]||(a.so_eval.achieve_pct||0)-(b.so_eval.achieve_pct||0);});
+    var list=el('ovShopList'); list.innerHTML='';
+    var top=document.createElement('div');
+    top.innerHTML='<button type="button" class="btn-soft" style="width:100%;min-height:48px;justify-content:center">📍 '+(myPos?'Cập nhật vị trí':'Xếp theo khoảng cách tới tôi')+'</button><p class="upd" style="margin:6px 0 0">'+(myPos?'Khoảng cách tính theo đường thẳng, gần nhất đứng trước.':'Chưa có vị trí, đang xếp theo mức cảnh báo.')+'</p>';
+    top.firstChild.onclick=locate; list.appendChild(top);
+    if(!rows.length) list.appendChild(document.createTextNode('Không có shop nào cần xử lý trong kỳ này.'));
+    rows.slice(0,shown).forEach(function(it){
+      var d=document.createElement('div'); d.className='todo';
+      var over=(it.actions||[]).filter(function(a){return a.is_overdue;}).length;
+      d.innerHTML='<button type="button" class="todo-main">'+getAlertBadgeHtml(it.so_eval.alert_level)+'<strong style="display:block;margin-top:6px">'+escapeHtml(it.ten_shop)+'</strong><small>'+escapeHtml([distanceText(it._km),it.ten_tinh,it.so_eval.achieve_pct===null?'Thiếu dữ liệu SO':it.so_eval.achieve_pct+'% tiến độ',over?over+' phiếu quá hạn':''].filter(Boolean).join(' · '))+'</small></button>';
+      d.firstChild.onclick=function(){openSoAlertDetailModal(it.shop_id);};
+      d.appendChild(acts(it)); list.appendChild(d);
+    });
+    if(rows.length>shown){var m=document.createElement('button'); m.type='button'; m.className='btn-soft'; m.style.cssText='min-height:48px;justify-content:center';
+      m.textContent='Xem thêm ('+(rows.length-shown)+')'; m.onclick=function(){shown+=5; todo();}; list.appendChild(m);}
+  }
+  function locate(){
+    var note=el('ovShopList').querySelector('.upd');
+    if(!navigator.geolocation){note.textContent=locationProblem(); return;}
+    note.textContent='Đang lấy vị trí...';
+    navigator.geolocation.getCurrentPosition(function(p){myPos={lat:p.coords.latitude,lng:p.coords.longitude}; todo();},
+      function(e){note.textContent=locationProblem(e);},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  }
+  var card=el('ovShopCard'), kpi=el('ovKpis');
+  card.querySelector('.card-title').innerHTML='<span>Việc cần làm</span>';
+  kpi.parentNode.insertBefore(card,kpi);
+  var upd=document.createElement('p'); upd.className='upd'; upd.setAttribute('aria-live','polite'); card.parentNode.insertBefore(upd,card);
+  var upd2=upd.cloneNode(); var sum=el('alertFilterSummaryText'); if(sum) el('view-alerts').insertBefore(upd2,el('view-alerts').children[1]||null);
+  var asked=false, ro=window.renderOverview;
+  window.renderOverview=function(){
+    ro(); todo();
+    // Chỉ tự lấy vị trí khi người dùng đã cho phép từ trước
+    if(!asked&&!myPos&&navigator.permissions){asked=true; navigator.permissions.query({name:'geolocation'}).then(function(s){if(s.state==='granted') locate();}).catch(function(){});}
+  };
+  // Khung chờ tải và giờ cập nhật
+  var load=window.loadSoAlertsData;
+  window.loadSoAlertsData=async function(force,month){
+    var before=alertsCache, fetching=!before||force||(month&&month!==before.activeMonth);
+    if(fetching){
+      upd.textContent=upd2.textContent='Đang tải dữ liệu, vui lòng chờ...';
+      kpi.innerHTML='<div class="sk"></div><div class="sk"></div>';
+      el('ovShopList').innerHTML='<div class="sk"></div><div class="sk"></div>';
+    }
+    await load(force,month);
+    if(!fetching) return;
+    if(alertsCache&&alertsCache!==before){
+      var t=new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+      upd.textContent=upd2.textContent='Cập nhật lúc '+t;
+    }else{
+      upd.textContent=upd2.textContent='Chưa tải được dữ liệu mới.';
+      if(alertsCache) window.renderOverview(); else {kpi.innerHTML=''; el('ovShopList').textContent='Không tải được dữ liệu.';}
+    }
+  };
+  // Nút nhanh cho kết quả lọc ở Khu vực
+  var rf=window.renderFinder;
+  window.renderFinder=function(d,list){var r=rf(d,list); if(r) list.querySelectorAll('button[data-shop]').forEach(function(b){var it=find(b.dataset.shop); if(it) b.after(acts(it));}); return r;};
+  // Nút nhanh cho thẻ ở màn Cảnh báo
+  new MutationObserver(function(){
+    el('view-alerts').querySelectorAll('[data-acts]:not([data-done])').forEach(function(c){
+      var it=find(c.dataset.acts); if(!it) return; c.dataset.done=1;
+      var q=c.querySelector('[onclick*="openCreateActionModal"]'); if(q) q.remove();
+      c.appendChild(acts(it));});
+  }).observe(el('view-alerts'),{childList:true,subtree:true});
 })();
 </script>
 </body>
