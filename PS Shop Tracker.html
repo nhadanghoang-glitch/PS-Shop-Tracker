@@ -1604,7 +1604,7 @@
           <div id="ovShopList" style="display:grid;gap:8px;"></div>
         </div>
 
-        <details style="margin-top:12px;">
+        <details class="hidden" style="margin-top:12px;">
           <summary style="cursor:pointer;min-height:44px;font-weight:600;">Phạm vi dữ liệu &amp; quyền hạn của tôi</summary>
         <div class="stats-grid">
           <div class="stat-card">
@@ -1686,15 +1686,10 @@
 
       <section id="view-training" class="hidden">
         <div class="page-header"><div><h2>Nhập điểm đào tạo</h2><p>Thang 0–100%. Ô để trống sẽ không được lưu.</p></div></div>
-        <div class="card">
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
-            <label>Tháng<input type="month" id="trMonth" onchange="renderTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></label>
-            <label>Loại điểm<select id="trType" onchange="renderTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"><option>Điểm tháng</option><option>Test trên lớp</option></select></label>
-            <label id="trNameWrap" class="hidden">Tên bài test<input id="trName" maxlength="100" onchange="renderTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></label>
-            <label>Ngày test (không bắt buộc)<input type="date" id="trDate" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></label>
-          </div>
-        </div>
-        <div class="card" style="display:grid;gap:8px;margin-bottom:8px;">
+        <div class="card" style="display:grid;gap:8px;">
+          <button type="button" onclick="useMyLocation('tr')" style="min-height:44px;border-radius:12px;border:1px solid #85CED1;background:#FFFFFF;color:#12343B;font:inherit;cursor:pointer;">📍 Shop gần tôi</button>
+          <small id="trGeo" role="status"></small>
+        <div style="display:grid;gap:8px;">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <label>Vùng<select id="trRegion" onchange="filterTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
             <label>Tỉnh/Thành<select id="trProv" onchange="filterTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
@@ -1704,16 +1699,23 @@
             <input type="search" id="trSearch" placeholder="Mã shop hoặc tên PS" oninput="filterTraining()" onkeydown="if(event.key==='Enter')filterTraining()" style="flex:1;min-width:0;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;">
             <button type="button" onclick="filterTraining()" style="min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#85CED1;color:#12343B;font:inherit;font-weight:700;cursor:pointer;">Tìm</button>
           </span></label>
-          <button type="button" onclick="useMyLocation('tr')" style="min-height:44px;border-radius:12px;border:1px solid #85CED1;background:#FFFFFF;color:#12343B;font:inherit;cursor:pointer;">📍 Shop gần tôi</button>
-          <small id="trGeo" role="status"></small>
           <label style="display:flex;align-items:center;gap:8px;min-height:44px;"><input type="checkbox" id="trMissing" onchange="filterTraining()"> Chỉ PS chưa có điểm</label>
           <small id="trCount" aria-live="polite" style="font-weight:600;"></small>
         </div>
+        <div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
+            <label>Tháng<input type="month" id="trMonth" onchange="renderTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></label>
+            <label>Loại điểm<select id="trType" onchange="renderTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"><option>Điểm tháng</option><option>Test trên lớp</option></select></label>
+            <label id="trNameWrap" class="hidden">Tên bài test<input id="trName" maxlength="100" onchange="renderTraining()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></label>
+            <label>Ngày test (không bắt buộc)<input type="date" id="trDate" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></label>
+          </div>
+        </div>
         <div id="trList" onchange="filterTraining()"></div>
-        <div id="trPhotos" class="card"></div>
+        <div id="trPhotos"></div>
         <div id="trSaved"></div>
         <div id="trMsg" role="status" style="margin:8px 0;font-weight:600;"></div>
         <button type="button" id="trSave" onclick="saveTraining()" style="min-height:48px;width:100%;border:0;border-radius:12px;background:#85CED1;color:#12343B;font:inherit;font-weight:700;cursor:pointer;">Lưu điểm</button>
+        </div>
       </section>
 
       <section id="view-eval" class="hidden">
@@ -1724,6 +1726,8 @@
           <div id="evSummary" aria-live="polite"></div>
         </div>
         <div id="evForm" class="card" style="display:grid;gap:10px;">
+          <button type="button" onclick="useMyLocation('ev')" style="min-height:44px;border-radius:12px;border:1px solid #85CED1;background:#FFFFFF;color:#12343B;font:inherit;cursor:pointer;">📍 Shop gần tôi</button>
+          <small id="evGeo" role="status"></small>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <label>Vùng<select id="evRegion" onchange="filterEvalShops()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
             <label>Tỉnh/Thành<select id="evProv" onchange="filterEvalShops()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
@@ -1733,15 +1737,13 @@
             <input type="search" id="evSearch" placeholder="Mã shop hoặc tên" oninput="filterEvalShops()" onkeydown="if(event.key==='Enter')filterEvalShops()" style="flex:1;min-width:0;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;">
             <button type="button" onclick="filterEvalShops()" style="min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#85CED1;color:#12343B;font:inherit;font-weight:700;cursor:pointer;">Tìm</button>
           </span></label>
-          <button type="button" onclick="useMyLocation('ev')" style="min-height:44px;border-radius:12px;border:1px solid #85CED1;background:#FFFFFF;color:#12343B;font:inherit;cursor:pointer;">📍 Shop gần tôi</button>
-          <small id="evGeo" role="status"></small>
           <label style="display:flex;align-items:center;gap:8px;min-height:44px;"><input type="checkbox" id="evLow" onchange="filterEvalShops()"> Chỉ shop SO thấp</label>
           <small id="evCount" aria-live="polite"></small>
           <label>Điểm bán<select id="evShop" onchange="fillEvalTargets(); showShopInfo()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
           <div id="evInfo"></div>
           <label><span id="evTargetLabel">Người được chấm</span><select id="evTarget" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></select></label>
           <div id="evFields" style="display:grid;gap:10px;"></div>
-          <label>Ghi chú<textarea id="evNote" rows="3" maxlength="500" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></textarea></label>
+          <label id="evNoteWrap"><span id="evNoteLabel">Ghi chú</span><textarea id="evNote" rows="3" maxlength="500" style="width:100%;min-height:44px;padding:0 10px;border:1px solid #D9E8EA;border-radius:12px;font:inherit;background:#FFFFFF;color:#12343B;"></textarea></label>
           <div id="evPhotos"></div>
           <div id="evMsg" role="status" style="font-weight:600;"></div>
           <button type="button" id="evSave" onclick="saveEval()" style="min-height:48px;border:0;border-radius:12px;background:#85CED1;color:#12343B;font:inherit;font-weight:700;cursor:pointer;">Lưu phiếu</button>
@@ -3156,7 +3158,7 @@
       }
 
       // BƯỚC 10A: mục Chấm điểm cho RSTL, FOE, PSTL
-      if (['Admin', 'RSTL', 'FOE', 'PSTL'].indexOf(role) >= 0 && !navItems.some(function(n) { return n.id === 'eval'; })) {
+      if (['Admin', 'RSTL', 'FOE', 'PSTL', 'Trainer'].indexOf(role) >= 0 && !navItems.some(function(n) { return n.id === 'eval'; })) {
         navItems.push({ id: 'eval', label: 'Chấm điểm', fullLabel: 'Phiếu chấm điểm bán', icon: 'check' });
       }
 
@@ -3277,11 +3279,11 @@
       var d = alertsCache;
       var card = document.getElementById('ovMapCard');
       var isTrainer = currentProfile.user.vai_tro === 'Trainer';
-      card.classList.toggle('hidden', isTrainer);
-      if (isTrainer) return;
+      card.classList.remove('hidden');
 
       var regions = d.filters.regions;
       if (ovRegion !== 'ALL' && regions.indexOf(ovRegion) < 0) ovRegion = 'ALL';
+      if (regions.length === 1) ovRegion = regions[0]; // tài khoản một vùng: mở thẳng bản đồ vùng đó
 
       var bar = document.getElementById('ovRegions');
       bar.innerHTML = ['ALL'].concat(regions).map(function(r) {
@@ -3415,7 +3417,7 @@
         cards.push(card('Điểm bán', d.counts.total, 'Trong phạm vi của bạn'));
       }
       if (perms.canViewPS) cards.push(card('Nhân sự PS', isTrainer ? currentProfile.scopeSummary.psCount : ps, 'Trong phạm vi của bạn'));
-      if (perms.canViewRS) cards.push(card('Nhân sự RS', currentProfile.scopeSummary.rsCount, 'Trong phạm vi của bạn'));
+      if (perms.canViewRS && !isTrainer) cards.push(card('Nhân sự RS', currentProfile.scopeSummary.rsCount, 'Trong phạm vi của bạn'));
       cards.push(card('Phiếu chưa xong', openActions, d.actionCounts.overdue + ' phiếu quá hạn'));
       document.getElementById('ovKpis').innerHTML = cards.join('');
       renderOverviewMap();
@@ -4066,12 +4068,20 @@
         return '<label>' + c[1] + ' (%)<input data-score="' + c[0] + '" inputmode="decimal" placeholder="0–100" style="' + style + '"></label>';
       }).join('');
       if (evalData.type === 'PS') {
-        html += [['evEmpty', 'Trống quầy?'], ['evMissing', 'Thiếu sản phẩm trưng bày?']].map(function(q) {
+        html += [['evEmpty', 'Trống quầy / thiếu sản phẩm trưng bày?']].map(function(q) {
           return '<label>' + q[1] + '<select id="' + q[0] + '" style="' + style + '"><option value="">— Chọn —</option><option>Không</option><option>Có</option></select></label>';
         }).join('');
       }
       document.getElementById('evFields').innerHTML = html;
       document.getElementById('evNote').value = '';
+      var isPsForm = evalData.type === 'PS';
+      document.getElementById('evNoteWrap').classList.toggle('hidden', isPsForm);
+      document.getElementById('evNoteLabel').textContent = isPsForm ? 'Ghi chú trống quầy (thiếu sản phẩm nào?)' : 'Ghi chú';
+      if (isPsForm) document.getElementById('evEmpty').onchange = function() {
+        var yes = this.value === 'Có';
+        document.getElementById('evNoteWrap').classList.toggle('hidden', !yes);
+        if (!yes) document.getElementById('evNote').value = '';
+      };
       document.getElementById('evSave').disabled = !targets.length;
     }
 
@@ -4089,7 +4099,7 @@
           target_id: document.getElementById('evTarget').value,
           scores: scores,
           trong_quay: isPs ? document.getElementById('evEmpty').value : '',
-          thieu_sp: isPs ? document.getElementById('evMissing').value : '',
+          thieu_sp: isPs ? document.getElementById('evEmpty').value : '', // một ý nghĩa, ghi cùng giá trị
           ghi_chu: document.getElementById('evNote').value,
           photos: photoStore.ev
         }]);
@@ -4154,14 +4164,14 @@
           var first = rows[0];
           var labels = EVAL_LABELS[first.loai] || [];
           var extra = first.loai === 'PS'
-            ? ' • Trống quầy: ' + rows.filter(function(e) { return e.trong_quay === 'Có'; }).length + ' • Thiếu SP: ' + rows.filter(function(e) { return e.thieu_sp === 'Có'; }).length
+            ? ' • Trống quầy/thiếu SP: ' + rows.filter(function(e) { return e.trong_quay === 'Có' || e.thieu_sp === 'Có'; }).length
             : '';
           return '<details style="background:#FFFFFF;border:1px solid #D9E8EA;border-radius:12px;padding:12px;margin-bottom:8px;"><summary style="cursor:pointer;"><strong>' +
             escapeHtml(first.loai + ' • ' + first.ten_doi_tuong) + '</strong><br><small>TB ' + average(rows) + '% • ' + rows.length + ' phiếu' + extra + '</small></summary>' +
             rows.map(function(e) {
               return '<div style="border-top:1px solid #EEF5F6;padding:8px 0;font-size:13px;"><div><strong>' + e.tong_diem + '%</strong> • ' + escapeHtml(e.thoi_gian.slice(0, 16) + ' • ' + e.ten_shop) + '</div><div>' +
                 labels.map(function(c) { return c[1] + ': ' + e[c[0]] + '%'; }).join(' · ') +
-                (e.loai === 'PS' ? ' · Trống quầy: ' + escapeHtml(e.trong_quay) + ' · Thiếu SP: ' + escapeHtml(e.thieu_sp) : '') +
+                (e.loai === 'PS' ? ' · Trống quầy/thiếu SP: ' + (e.trong_quay === 'Có' || e.thieu_sp === 'Có' ? 'Có' : 'Không') : '') +
                 '</div><div style="color:#47666C;">Người chấm: ' + escapeHtml(e.nguoi_cham) + (e.ghi_chu ? ' • ' + escapeHtml(e.ghi_chu) : '') + '</div>' + photoButton('eval', e.eval_id, e.so_anh) + '</div>';
             }).join('') + '</details>';
         }).join('');
@@ -6997,7 +7007,7 @@
         var vals = Object.keys(args[1].scores).map(function(k) { return args[1].scores[k]; });
         var valid = vals.every(function(v) { var n = Number(String(v).replace(',', '.')); return v !== '' && n >= 0 && n <= 100; });
         if (!valid) return { ok: false, message: 'Mỗi tiêu chí phải có điểm từ 0 đến 100.' };
-        if (evCtx.type === 'PS' && (!args[1].trong_quay || !args[1].thieu_sp)) return { ok: false, message: 'Vui lòng chọn Có/Không cho trống quầy và thiếu sản phẩm.' };
+        if (evCtx.type === 'PS' && (!args[1].trong_quay || !args[1].thieu_sp)) return { ok: false, message: 'Vui lòng chọn Có/Không cho trống quầy / thiếu sản phẩm.' };
         var avg = vals.reduce(function(t, v) { return t + Number(String(v).replace(',', '.')); }, 0) / vals.length;
         var shopRec = evCtx.shops.filter(function(s) { return s.shop_id === args[1].shop_id; })[0];
         var targetRec = shopRec.targets.filter(function(t) { return t.id === args[1].target_id; })[0];
@@ -7171,7 +7181,7 @@
       window.__mockEvalContext = function(emailKey) {
         var sc = computeMockScope(emailKey);
         var role = sc.u.vai_tro;
-        var type = role === 'RSTL' ? 'RS' : (role === 'FOE' || role === 'PSTL') ? 'PS' : '';
+        var type = role === 'RSTL' ? 'RS' : (role === 'FOE' || role === 'PSTL' || role === 'Trainer') ? 'PS' : '';
         if (!type) return null;
         return { ok: true, type: type, shops: sc.shops.map(function(s) {
           return { shop_id: s.shop_id, ten_shop: s.ten_shop, targets: type === 'PS'
