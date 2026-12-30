@@ -3299,10 +3299,9 @@
       var points = [];
       d.items.forEach(function(it) {
         if (ovRegion !== 'ALL' && it.vung !== ovRegion) return;
-        var lat = parseFloat(String(it.lat).replace(',', '.'));
-        var lng = parseFloat(String(it.lng).replace(',', '.'));
-        if (!(lat > 7 && lat < 24 && lng > 102 && lng < 118)) { missing++; return; }
-        var p = mapXY(lat, lng);
+        var c = shopCoords(it);
+        if (!c) { missing++; return; }
+        var p = mapXY(c.lat, c.lng);
         points.push({ it: it, x: p.x, y: p.y });
       });
 
@@ -3647,9 +3646,23 @@
       return alertsCache ? alertsCache.items.filter(function(it) { return it.shop_id === id; })[0] : null;
     }
 
+    // Đọc tọa độ chịu được: dấu phẩy, dấu chấm phân nhóm, gộp "lat, lng" một ô, đảo cột
+    function readNumber(v, intDigits) {
+      var s = String(v || '').replace(/\s/g, '');
+      if ((s.match(/[.,]/g) || []).length > 1 || /^\d{7,}$/.test(s)) {
+        var d = s.replace(/\D/g, '');
+        var n = intDigits === 3 ? 3 : (/^[789]/.test(d) ? 1 : 2);
+        return parseFloat(d.slice(0, n) + '.' + d.slice(n));
+      }
+      return parseFloat(s.replace(',', '.'));
+    }
+
     function shopCoords(it) {
       if (!it) return null;
-      var lat = parseFloat(String(it.lat).replace(',', '.')), lng = parseFloat(String(it.lng).replace(',', '.'));
+      var pair = String(it.lat || '').match(/(-?\d{1,3}\.\d+)\s*[,;]\s*(-?\d{1,3}\.\d+)/);
+      var latText = pair ? pair[1] : it.lat, lngText = pair ? pair[2] : it.lng;
+      var lat = readNumber(latText, 2), lng = readNumber(lngText, 3);
+      if (lat > 100) { lat = readNumber(lngText, 2); lng = readNumber(latText, 3); }
       return lat > 7 && lat < 24 && lng > 102 && lng < 118 ? { lat: lat, lng: lng } : null;
     }
 
@@ -3666,14 +3679,25 @@
       return km === Infinity ? '' : km < 1 ? Math.round(km * 1000) + ' m' : (Math.round(km * 10) / 10) + ' km';
     }
 
+    // Nói rõ nguyên nhân: khung Apps Script, trình duyệt trong Zalo/Facebook, bị từ chối, hay mất GPS
+    function locationProblem(err) {
+      if (/googleusercontent\.com|script\.google\.com/.test(location.hostname)) return 'Link Apps Script không cho dùng GPS. Hãy mở app bằng link Netlify.';
+      if (/Zalo|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent)) return 'Bạn đang mở trong Zalo/Facebook nên GPS bị chặn. Bấm menu ⋮ và chọn "Mở bằng trình duyệt" (Chrome/Safari).';
+      if (err && err.code === 1) return 'Quyền vị trí đang bị chặn. Bấm biểu tượng cạnh địa chỉ web > Quyền > Vị trí > Cho phép, rồi tải lại trang.';
+      if (err && err.code === 3) return 'Lấy vị trí quá lâu. Hãy ra chỗ thoáng rồi bấm lại.';
+      return 'Điện thoại chưa xác định được vị trí. Hãy bật Vị trí (GPS) trong cài đặt, rồi bấm lại.';
+    }
+
     function useMyLocation(view) {
       var msg = document.getElementById(view + 'Geo');
-      var fail = 'Không lấy được vị trí. Hãy cho phép quyền vị trí (nên mở bằng link Netlify), hoặc nhập mã shop.';
-      if (!navigator.geolocation) { msg.textContent = fail; return; }
+      if (!navigator.geolocation) { msg.textContent = locationProblem() + ' Hoặc nhập mã shop.'; return; }
       msg.textContent = 'Đang lấy vị trí...';
-      navigator.geolocation.getCurrentPosition(function(p) {
+      var onPosition = function(p) {
         myPos = { lat: p.coords.latitude, lng: p.coords.longitude };
-        msg.textContent = 'Đã xếp theo khoảng cách (sai số khoảng ' + Math.round(p.coords.accuracy) + ' m).';
+        var located = alertsCache ? alertsCache.items.filter(function(x) { return shopCoords(x); }).length : 0;
+        var total = alertsCache ? alertsCache.items.length : 0;
+        msg.textContent = !located ? 'Đã lấy được vị trí của bạn, nhưng chưa shop nào có tọa độ hợp lệ nên chưa xếp được.' :
+          'Đã xếp theo khoảng cách (sai số khoảng ' + Math.round(p.coords.accuracy) + ' m).' + (located < total ? ' ' + (total - located) + ' shop thiếu tọa độ nằm cuối danh sách.' : '');
         if (view === 'tr') filterTraining();
         else {
           filterEvalShops();
@@ -3684,7 +3708,18 @@
             if (!typed) { select.selectedIndex = 0; fillEvalTargets(); showShopInfo(); }
           }
         }
-      }, function() { msg.textContent = fail; }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+      };
+      var onError = function(err) { msg.textContent = locationProblem(err) + ' Hoặc nhập mã shop.'; };
+      // Thử GPS chính xác trước; nếu không được (trừ khi bị từ chối) thì thử vị trí theo mạng
+      navigator.geolocation.getCurrentPosition(onPosition, function(err) {
+        if (err.code === 1) { onError(err); return; }
+        navigator.geolocation.getCurrentPosition(onPosition, onError, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+      }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+    }
+
+    // Trong WebView/Zalo, mở trang Google Maps sẽ lỗi intent://, nên chỉ xem bản đồ nhúng trong app
+    function isInAppBrowser() {
+      return /; wv\)|\bwv\b|Zalo|FBAN|FBAV|Line\//i.test(navigator.userAgent);
     }
 
     function showShopInfo() {
@@ -3693,10 +3728,18 @@
       if (!it) { box.innerHTML = ''; return; }
       var c = shopCoords(it), km = distanceKm(it.shop_id);
       var query = c ? c.lat + ',' + c.lng : it.ten_shop + ' ' + (it.dia_chi || '');
+      var btn = 'display:inline-block;min-height:44px;padding:0 14px;margin:6px 6px 0 0;border-radius:12px;border:1px solid #85CED1;background:#FFFFFF;color:#12343B;font:inherit;line-height:42px;cursor:pointer;text-decoration:none;';
       box.innerHTML = '<div style="border:1px solid #85CED1;border-radius:12px;padding:12px;background:#F5FAFA;"><strong>' + escapeHtml(it.shop_id + ' • ' + it.ten_shop) + '</strong>' +
         '<div style="font-size:13px;margin:4px 0;">' + escapeHtml(it.dia_chi || '') + (km === Infinity ? '' : ' • cách bạn ' + distanceText(km)) + '</div>' +
-        getAlertBadgeHtml(it.so_eval.alert_level) +
-        ' <a target="_blank" rel="noopener" style="display:inline-block;min-height:44px;line-height:44px;margin-left:8px;" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query) + '">Mở Maps</a></div>';
+        (c ? '' : '<div style="font-size:13px;color:#C93C37;">Shop này chưa có tọa độ hợp lệ, không tính được khoảng cách.</div>') +
+        getAlertBadgeHtml(it.so_eval.alert_level) + '<div><button type="button" data-map style="' + btn + '">Xem bản đồ</button>' +
+        (isInAppBrowser() ? '' : '<a target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" style="' + btn + '" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query) + '">Mở Google Maps</a>') +
+        '</div><div data-frame></div></div>';
+      box.querySelector('[data-map]').onclick = function() {
+        var frame = box.querySelector('[data-frame]');
+        // sandbox không cho chuyển trang hay mở cửa sổ, nên không bị văng khỏi app
+        frame.innerHTML = frame.innerHTML ? '' : '<iframe title="Bản đồ điểm bán" sandbox="allow-scripts allow-same-origin" loading="lazy" style="width:100%;height:240px;border:0;border-radius:12px;margin-top:8px;" src="https://maps.google.com/maps?z=16&output=embed&q=' + encodeURIComponent(query) + '"></iframe>';
+      };
     }
 
     // ===== BƯỚC 20: KHUNG LỌC SHOP (Vùng, Tỉnh, Hệ thống, Mã cửa hàng) =====
@@ -3705,6 +3748,7 @@
       ['MediaMart', /media ?mart/], ['Pico', /\bpico\b/], ['HC', /\bhc\b/], ['FPT Shop', /\bfpt\b/], ['CellphoneS', /cellphone/]];
 
     function accountOf(it) {
+      if (it.account) return it.account; // ưu tiên cột account trong tab Shops
       var name = fdNorm(it.ten_shop);
       var hit = ACCOUNTS.filter(function(a) { return a[1].test(name); })[0];
       return hit ? hit[0] : 'Khác';
