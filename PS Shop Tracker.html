@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>PS Shop Tracker</title>
+  <title>PS Sales & Retail Tracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1538,6 +1538,37 @@ textarea.form-control{height:auto}
   .month-step button{color:var(--teal)}
   :root[data-theme="dark"] [style*="background:var(--aqua-splash)"],:root[data-theme="dark"] [style*="background: var(--aqua-splash)"]{color:var(--on-aqua)!important}
 </style>
+<style id="ui-eval-compact">
+  #evForm{display:grid;gap:12px}
+  #evForm .ev-col{display:grid;gap:10px;align-content:start;min-width:0}
+  #evWork{min-width:0}
+  #evTarget,#evEmpty,#evHint{display:none}
+  .ev-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .ev-chip{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--aqua-splash);background:var(--bg-card);color:var(--text-primary);font:inherit;font-weight:600;cursor:pointer}
+  .ev-chip[aria-pressed="true"]{background:var(--aqua-splash);color:var(--on-aqua)}
+  .ev-chip:disabled{opacity:.45;cursor:not-allowed}
+  .ev-quick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:-4px}
+  .ev-quick .ev-chip{padding:0}
+  .ev-shop{display:block;width:100%;min-height:56px;margin-bottom:8px;padding:10px 12px;text-align:left;border-radius:12px;border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-primary);font:inherit;cursor:pointer}
+  .ev-shop small{display:block;color:var(--text-secondary);font-size:12px}
+  .ev-shop[aria-current="true"]{border:2px solid var(--teal);background:var(--aqua-subtle)}
+  .ev-bar{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--bg-card);border:1px solid var(--border-color);box-shadow:0 4px 16px rgba(27,37,71,.16)}
+  .ev-bar #evSave{flex:1}
+  @media (max-width:899px){ #evForm.picked #evPick{display:none} #evForm:not(.picked) #evWork{display:none} }
+  @media (min-width:900px){
+    #evForm{grid-template-columns:340px minmax(0,1fr);align-items:start}
+    #evForm:not(.picked) #evHint{display:block;color:var(--text-secondary)}
+    #evForm:not(.picked) #evBody{display:none}
+    .ev-bar{bottom:12px}
+  }
+  #evForm.hidden{display:none}
+</style>
+<style id="ui-nganh">
+  .rt-tag{display:inline-block;padding:0 6px;border-radius:6px;background:var(--orange-bg);color:var(--orange);font-size:12px;font-weight:700;line-height:18px}
+  .ng-tag{display:inline-block;margin-right:6px;padding:0 6px;border-radius:6px;border:1px solid var(--teal);color:var(--teal);font-size:12px;font-weight:700;line-height:18px;vertical-align:1px}
+  .ng-none{border-style:dashed;border-color:var(--border-color);color:var(--text-secondary);font-weight:400}
+  .ev-chip[aria-pressed="true"] .ng-tag{border-color:var(--on-aqua);color:var(--on-aqua)}
+</style>
 </head>
 <body>
 
@@ -1697,7 +1728,7 @@ textarea.form-control{height:auto}
           <button type="button" class="btn-soft" style="flex:1;justify-content:center;" onclick="openPasswordModal()">
             Đổi MK
           </button>
-          <button type="button" class="btn-soft" style="flex:1;justify-content:center;color:var(--red);" onclick="handleLogout()">
+          <button type="button" class="btn-soft" style="flex:1;justify-content:center;color:var(--red);" onclick="askLogout()">
             Đăng xuất
           </button>
         </div>
@@ -1714,7 +1745,7 @@ textarea.form-control{height:auto}
         </div>
         <div style="display:flex;gap:6px;">
           <button type="button" class="btn-soft" onclick="openPasswordModal()">Đổi MK</button>
-          <button type="button" class="btn-soft" style="color:var(--red);" onclick="handleLogout()">Thoát</button>
+          <button type="button" class="btn-soft" style="color:var(--red);" onclick="askLogout()">Thoát</button>
         </div>
       </div>
 
@@ -1812,7 +1843,7 @@ textarea.form-control{height:auto}
 
       <!-- MÀN HÌNH 2: DANH SÁCH SHOP & NHÂN SỰ PS / RS (BƯỚC 3A & 3B) -->
       <section id="view-region" class="hidden">
-        <div class="page-header"><div><h2>So sánh theo khu vực</h2><p>Mở một vùng để xem tỉnh, mở tỉnh để xem shop.</p></div></div>
+        <div class="page-header"><div><h2>Khu vực</h2><p>Mở một vùng để xem tỉnh, mở tỉnh để xem shop.</p></div></div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
           <label for="rgMonth">Kỳ dữ liệu</label>
           <select id="rgMonth" style="width:auto;min-height:44px;" onchange="loadRegions(this.value)"></select>
@@ -1868,7 +1899,7 @@ textarea.form-control{height:auto}
       </section>
 
       <section id="view-eval" class="hidden">
-        <div class="page-header"><div><h2>Phiếu chấm tại điểm bán</h2><p>Mỗi tiêu chí từ 0 đến 100%.</p></div></div>
+        <div class="page-header"><div><h2>Phiếu chấm</h2><p>Mỗi tiêu chí từ 0 đến 100%.</p></div></div>
         <div id="evModes" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"></div>
         <div id="evHistory" class="hidden">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
@@ -1877,40 +1908,60 @@ textarea.form-control{height:auto}
           </div>
           <div id="evSummary" aria-live="polite"></div>
         </div>
-        <div id="evForm" class="card" style="display:grid;gap:10px;">
-          <div id="evTypeBar" style="display:flex;gap:8px;"></div>
-          <button type="button" onclick="useMyLocation('ev')" style="min-height:44px;border-radius:12px;border:1px solid #83D7EA;background:var(--bg-card);color:var(--text-primary);font:inherit;cursor:pointer;">📍 Shop gần tôi</button>
-          <small id="evGeo" role="status"></small>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div id="evForm">
+          <div id="evPick" class="card ev-col">
+            <div id="evTypeBar" style="display:flex;gap:8px;"></div>
+            <input type="search" id="evSearch" placeholder="🔍 Mã shop hoặc tên shop" aria-label="Mã shop hoặc tên shop" oninput="filterEvalShops()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid var(--border-color);border-radius:12px;font:inherit;background:var(--bg-card);color:var(--text-primary);">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button type="button" class="ev-chip" onclick="useMyLocation('ev')">📍 Gần tôi</button>
+              <button type="button" class="ev-chip" id="evFilterBtn" aria-expanded="false" onclick="toggleEvalFilters()">Bộ lọc</button>
+            </div>
+            <small id="evGeo" role="status"></small>
+            <div id="evFilters" class="hidden" style="display:grid;gap:8px;">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <label>Vùng<select id="evRegion" onchange="filterEvalShops()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid var(--border-color);border-radius:12px;font:inherit;background:var(--bg-card);color:var(--text-primary);"></select></label>
             <label>Tỉnh/Thành<select id="evProv" onchange="filterEvalShops()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid var(--border-color);border-radius:12px;font:inherit;background:var(--bg-card);color:var(--text-primary);"></select></label>
           </div>
           <label>Hệ thống<select id="evAcc" onchange="filterEvalShops()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid var(--border-color);border-radius:12px;font:inherit;background:var(--bg-card);color:var(--text-primary);"></select></label>
-          <label>Mã cửa hàng<span style="display:flex;gap:8px;">
-            <input type="search" id="evSearch" placeholder="Mã shop hoặc tên" oninput="filterEvalShops()" onkeydown="if(event.key==='Enter')filterEvalShops()" style="flex:1;min-width:0;min-height:44px;padding:0 10px;border:1px solid var(--border-color);border-radius:12px;font:inherit;background:var(--bg-card);color:var(--text-primary);">
-            <button type="button" onclick="filterEvalShops()" style="min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--aqua-splash);color:var(--text-primary);font:inherit;font-weight:700;cursor:pointer;">Tìm</button>
-          </span></label>
-          <label style="display:flex;align-items:center;gap:8px;min-height:44px;"><input type="checkbox" id="evLow" onchange="filterEvalShops()"> Chỉ shop SO thấp</label>
-          <small id="evCount" aria-live="polite"></small>
-          <label>Điểm bán<select id="evShop" onchange="fillEvalTargets(); showShopInfo()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid var(--border-color);border-radius:12px;font:inherit;background:var(--bg-card);color:var(--text-primary);"></select></label>
-          <div id="evInfo"></div>
-          <label><span id="evTargetLabel">Người được chấm</span><select id="evTarget" style="width:100%;min-height:44px;padding:0 10px;border:1px solid var(--border-color);border-radius:12px;font:inherit;background:var(--bg-card);color:var(--text-primary);"></select></label>
-          <div id="evFields" style="display:grid;gap:10px;"></div>
-          <label id="evNoteWrap"><span id="evNoteLabel">Ghi chú</span><textarea id="evNote" rows="3" maxlength="500" style="width:100%;min-height:44px;padding:0 10px;border:1px solid var(--border-color);border-radius:12px;font:inherit;background:var(--bg-card);color:var(--text-primary);"></textarea></label>
-          <label id="evExtraWrap">Ghi chú thêm (không bắt buộc)<textarea id="evExtra" rows="3" maxlength="500" placeholder="Nhận xét, đề xuất..." style="width:100%;min-height:44px;padding:10px;border:1px solid var(--border-color);border-radius:12px;font:inherit;background:var(--bg-card);color:var(--text-primary);"></textarea></label>
-          <div id="evPhotos"></div>
-          <small id="evDraft" style="font-weight:600;"></small>
-          <div id="evMsg" role="status" style="font-weight:600;"></div>
-          <small id="evWhy" role="status" style="font-weight:700;color:var(--orange);"></small>
-          <button type="button" id="evSave" onclick="saveEval()" style="min-height:48px;border:0;border-radius:12px;background:var(--aqua-splash);color:var(--text-primary);font:inherit;font-weight:700;cursor:pointer;">Lưu phiếu</button>
-          <small>Khi lưu, app ghi khoảng cách từ bạn đến shop (không lưu tọa độ của bạn).</small>
+              <label>Hệ thống<select id="evAcc" onchange="filterEvalShops()" style="width:100%;min-height:44px;padding:0 10px;border:1px solid var(--border-color);border-radius:12px;font:inherit;background:var(--bg-card);color:var(--text-primary);"></select></label>
+              <label style="display:flex;align-items:center;gap:8px;min-height:44px;"><input type="checkbox" id="evLow" onchange="filterEvalShops()"> Chỉ shop SO thấp</label>
+            </div>
+            <small id="evCount" aria-live="polite"></small>
+            <div id="evList"></div>
+            <select id="evShop" class="hidden" aria-hidden="true" tabindex="-1"></select>
+          </div>
+          <div id="evWork" class="card">
+            <p id="evHint">Chọn một điểm bán để bắt đầu chấm.</p>
+            <div id="evBody" class="ev-col">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <strong id="evHead" style="flex:1;min-width:0;font-size:16px;"></strong>
+                <button type="button" class="ev-chip" onclick="pickEvalShop('')">Đổi shop</button>
+              </div>
+              <div id="evInfo"></div>
+              <div>
+                <label><span id="evTargetLabel">Người được chấm</span><select id="evTarget" style="width:100%;min-height:44px;padding:0 10px;border:1px solid var(--border-color);border-radius:12px;font:inherit;background:var(--bg-card);color:var(--text-primary);"></select></label>
+                <div id="evChips" class="ev-row"></div>
+              </div>
+              <div id="evFields" style="display:grid;gap:10px;"></div>
+              <label id="evNoteWrap"><span id="evNoteLabel">Ghi chú</span><textarea id="evNote" rows="3" maxlength="500" style="width:100%;min-height:44px;padding:0 10px;border:1px solid var(--border-color);border-radius:12px;font:inherit;background:var(--bg-card);color:var(--text-primary);"></textarea></label>
+              <label id="evExtraWrap">Ghi chú thêm (không bắt buộc)<textarea id="evExtra" rows="3" maxlength="500" placeholder="Nhận xét, đề xuất..." style="width:100%;min-height:44px;padding:10px;border:1px solid var(--border-color);border-radius:12px;font:inherit;background:var(--bg-card);color:var(--text-primary);"></textarea></label>
+              <div id="evPhotos"></div>
+              <div id="evMsg" role="status" style="font-weight:600;"></div>
+              <small id="evWhy" role="status" style="font-weight:700;color:var(--orange);"></small>
+              <div class="ev-bar">
+                <small id="evProgress" aria-live="polite" style="font-weight:700;"></small>
+                <button type="button" id="evSave" onclick="saveEval()" style="min-height:48px;border:0;border-radius:12px;background:var(--aqua-splash);color:var(--text-primary);font:inherit;font-weight:700;cursor:pointer;">Lưu phiếu</button>
+              </div>
+              <small>Khi lưu, app ghi khoảng cách từ bạn đến shop (không lưu tọa độ của bạn).</small>
+            </div>
+          </div>
         </div>
       </section>
 
       <section id="view-directory" class="hidden">
         <div class="page-header">
           <div>
-            <h2 id="dirPageHeading">Danh sách Điểm bán (Shop) &amp; Nhân sự</h2>
+            <h2 id="dirPageHeading">Shop &amp; Nhân sự</h2>
             <p>Tìm kiếm nhanh &amp; lọc liên hoàn theo phạm vi phân quyền phía Server</p>
           </div>
           <button type="button" class="btn-outline" style="height:38px;font-size:14px;" onclick="loadDirectoryData(true)">
@@ -2055,6 +2106,16 @@ textarea.form-control{height:auto}
                   <option value="Inactive">○ Tạm nghỉ (Inactive)</option>
                 </select>
               </div>
+              <div class="filter-field">
+                <label for="psNganhSelect">Ngành hàng</label>
+                <select id="psNganhSelect" class="form-control" onchange="applyPsFilters()">
+                  <option value="ALL">Tất cả ngành</option>
+                  <option value="AV">AV</option>
+                  <option value="HA">HA</option>
+                  <option value="CE">CE</option>
+                  <option value="NONE">Chưa phân ngành</option>
+                </select>
+              </div>
             </div>
             <div class="filter-summary-bar">
               <span id="psFilterSummaryText">Đang tải danh sách nhân viên PS...</span>
@@ -2153,7 +2214,7 @@ textarea.form-control{height:auto}
       <section id="view-import" class="hidden">
         <div class="page-header">
           <div>
-            <h2>Nhập dữ liệu SO từ Excel &amp; Kiểm tra lỗi</h2>
+            <h2>Nhập SO</h2>
             <p id="soExistingMetaText">Đang kiểm tra dữ liệu SO_Data hiện có...</p>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
@@ -2313,7 +2374,7 @@ textarea.form-control{height:auto}
         <div id="alEffect" style="margin-bottom:12px;"></div>
         <div class="page-header">
           <div>
-            <h2 id="alertsMainHeading">Cảnh báo SO &amp; Theo dõi xử lý</h2>
+            <h2 id="alertsMainHeading">Cảnh báo SO</h2>
             <p id="alertsSubheadingText">Tính % đạt SO theo tiến độ ngày &amp; phối hợp xử lý KTSP / FB / Trưng bày theo phân quyền</p>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
@@ -3210,7 +3271,7 @@ textarea.form-control{height:auto}
       document.getElementById('mobileUserName').textContent = u.ho_ten;
       document.getElementById('mobileUserMeta').textContent = u.vai_tro + ' • Vùng ' + u.vung;
 
-      document.getElementById('welcomeHeading').textContent = 'Xin chào, ' + u.ho_ten;
+      document.getElementById('welcomeHeading').textContent = 'Chào, ' + (u.vai_tro === 'Admin' ? 'Admin' : String(u.ho_ten).replace(/\(.*?\)/g, '').trim().split(/\s+/).pop());
       document.getElementById('roleDescriptionText').textContent = profile.roleDescription;
       document.getElementById('headerRoleBadge').textContent = u.vai_tro + ' • ' + u.vung;
 
@@ -3298,6 +3359,15 @@ textarea.form-control{height:auto}
       }
     }
 
+    // Tên gọn cho thanh dưới và tiêu đề trang
+    var SHORT_LABELS = {
+      'PS trong vùng': 'DS PS', 'Shop phân công': 'Shop của tôi',
+      'Danh sách PS trong vùng': 'Danh sách PS', 'Cảnh báo SO & Xử lý': 'Cảnh báo SO',
+      'So sánh theo khu vực': 'Khu vực', 'Nhập dữ liệu SO (Excel)': 'Nhập SO',
+      'Phiếu chấm điểm bán': 'Phiếu chấm', 'Danh sách Shop phân công': 'Shop của tôi',
+      'Danh sách Shop & PS': 'Shop & PS', 'Danh sách Shop & RS': 'Shop & RS'
+    };
+
     function renderNavigationMenus(navItems) {
       var desk = document.getElementById('desktopNavList');
       var mob = document.getElementById('mobileBottomNav');
@@ -3319,6 +3389,8 @@ textarea.form-control{height:auto}
 
       navItems.forEach(function(item) {
         if (item.id === 'overview') { item.label = 'Tổng quan'; item.fullLabel = 'Tổng quan'; }
+        item.label = SHORT_LABELS[item.label] || item.label;
+        item.fullLabel = SHORT_LABELS[item.fullLabel] || item.fullLabel;
         var dBtn = document.createElement('button');
         dBtn.type = 'button';
         dBtn.className = 'nav-item' + (item.id === activeNavId ? ' active' : '');
@@ -3858,13 +3930,7 @@ textarea.form-control{height:auto}
           'Đã xếp theo khoảng cách (sai số khoảng ' + Math.round(p.coords.accuracy) + ' m).' + (located < total ? ' ' + (total - located) + ' shop thiếu tọa độ nằm cuối danh sách.' : '');
         if (view === 'tr') filterTraining();
         else {
-          filterEvalShops();
-          var select = document.getElementById('evShop');
-          if (select.options.length && select.selectedIndex !== 0) {
-            // chỉ tự đổi shop khi phiếu chưa nhập gì, tránh mất dữ liệu
-            var typed = Array.prototype.some.call(document.querySelectorAll('#evFields [data-score]'), function(i) { return i.value; });
-            if (!typed) { select.selectedIndex = 0; fillEvalTargets(); showShopInfo(); }
-          }
+          filterEvalShops(); // chỉ sắp lại danh sách, không tự đổi shop
         }
       };
       var onError = function(err) { msg.textContent = locationProblem(err) + ' Hoặc nhập mã shop.'; };
@@ -3887,7 +3953,7 @@ textarea.form-control{height:auto}
       var c = shopCoords(it), km = distanceKm(it.shop_id);
       var query = c ? c.lat + ',' + c.lng : it.ten_shop + ' ' + (it.dia_chi || '');
       var btn = 'display:inline-block;min-height:44px;padding:0 14px;margin:6px 6px 0 0;border-radius:12px;border:1px solid #83D7EA;background:var(--bg-card);color:var(--text-primary);font:inherit;line-height:42px;cursor:pointer;text-decoration:none;';
-      box.innerHTML = '<div style="border:1px solid #83D7EA;border-radius:12px;padding:12px;background:var(--surface-soft);"><strong>' + escapeHtml(it.shop_id + ' • ' + it.ten_shop) + '</strong>' +
+      box.innerHTML = '<div style="border:1px solid #83D7EA;border-radius:12px;padding:12px;background:var(--surface-soft);">' +
         '<div style="font-size:14px;margin:4px 0;">' + escapeHtml(it.dia_chi || '') + (km === Infinity ? '' : ' • cách bạn ' + distanceText(km)) + '</div>' +
         (c ? '' : '<div style="font-size:14px;color:var(--red);">Shop này chưa có tọa độ hợp lệ, không tính được khoảng cách.</div>') +
         getAlertBadgeHtml(it.so_eval.alert_level) + '<div><button type="button" data-map style="' + btn + '">Xem bản đồ</button>' +
@@ -3961,30 +4027,171 @@ textarea.form-control{height:auto}
       return (row.querySelector('small').textContent.split('•')[1] || '').trim();
     }
 
-    // Chấm điểm: thu hẹp danh sách shop; chỉ làm mới phiếu khi shop đang chọn thay đổi
+    // Chấm điểm: danh sách shop bấm để chọn. Lọc không làm đổi shop đang chấm
+    var evDone = {}; // người đã chấm trong phiên này
+
+    function evKeySuffix() {
+      return evalData && evalData.type === 'RS' && currentProfile.user.vai_tro === 'Admin' ? 'RS' : '';
+    }
+
+    function evKeyShops(keys) {
+      return keys.filter(function(k) { return (k.split('|')[1] || '') === evKeySuffix(); }).map(function(k) { return k.split('|')[0]; });
+    }
+
+    // ===== Điểm chấm tại shop trong hồ sơ đào tạo của PS =====
+    var RETRAIN_BELOW = 80; // phiếu gần nhất dưới mức này thì cần đào tạo lại
+    function needsRetrain(p) {
+      return !!(p.shopEvals && p.shopEvals.length && p.shopEvals[0].diem < RETRAIN_BELOW);
+    }
+    function retrainTag(p) {
+      return needsRetrain(p) ? ' <span class="rt-tag">⚠ Cần đào tạo lại</span>' : '';
+    }
+    function shopEvalHtml(p) {
+      var list = p.shopEvals || [];
+      var head = '<p style="margin:10px 0 4px"><strong>Điểm chấm tại shop</strong></p>';
+      if (!list.length) return head + '<p style="margin:4px 0">Chưa có phiếu.</p>';
+      var avg = Math.round(list.reduce(function(t, e) { return t + e.diem; }, 0) / list.length * 10) / 10;
+      return head + '<p style="margin:4px 0;font-weight:700;">Gần nhất ' + list[0].diem + '% • Trung bình ' + avg + '% (' + list.length + ' phiếu)</p>' +
+        list.slice(0, 12).map(function(e) {
+          return '<p style="margin:4px 0">' + escapeHtml((e.so_phieu || 'Phiếu cũ') + ' • ' + e.thoi_gian.slice(0, 10) + ' • ' + e.diem + '%') + '</p>';
+        }).join('');
+    }
+
+    // ===== Ngành hàng của PS: AV, HA, CE =====
+    function nganhOf(p) {
+      var v = String((p && p.nganh) || '').trim().toUpperCase();
+      return ['AV', 'HA', 'CE'].indexOf(v) >= 0 ? v : '';
+    }
+    function nganhTag(p) {
+      var v = nganhOf(p);
+      return '<span class="ng-tag' + (v ? '' : ' ng-none') + '">' + (v || 'Chưa phân ngành') + '</span>';
+    }
+    function sortByNganh(list) {
+      var order = { AV: 1, HA: 2, CE: 3, '': 4 };
+      return list.slice().sort(function(a, b) { return order[nganhOf(a)] - order[nganhOf(b)]; });
+    }
+    function nganhSummary(list) {
+      if (!list.length) return '';
+      var count = function(v) { return list.filter(function(p) { return nganhOf(p) === v; }).length; };
+      return '<div style="font-size:12px;font-weight:700;color:var(--text-secondary);padding:4px 0 8px;">AV ' + count('AV') + ' • HA ' + count('HA') + ' • CE ' + count('CE') +
+        (count('') ? ' • Chưa phân ngành ' + count('') : '') + '</div>';
+    }
+
     function filterEvalShops() {
       if (!evalData) return;
       var picked = pickShops('ev');
       var text = fdNorm(document.getElementById('evSearch').value.trim());
       var low = document.getElementById('evLow').checked;
       var active = picked.active || !!text || low || !!myPos;
-      var shops = !active ? [] : evalData.shops.filter(function(s) {
-        var it = picked.byId[s.shop_id];
-        return (!picked.active || !!it) && (!text || fdNorm(s.shop_id + ' ' + s.ten_shop).indexOf(text) >= 0) &&
-          (!low || ((shopById(s.shop_id) || {}).so_eval || {}).alert_level === 'RED');
-      });
-      if (myPos) shops.sort(function(a, b) { var x = distanceKm(a.shop_id), y = distanceKm(b.shop_id); return x === y ? 0 : x < y ? -1 : 1; });
-      var select = document.getElementById('evShop');
-      var old = select.value;
-      select.innerHTML = shops.slice(0, 50).map(function(s) {
-        var km = distanceText(distanceKm(s.shop_id));
-        return '<option value="' + escapeHtml(s.shop_id) + '">' + escapeHtml(s.shop_id + ' • ' + s.ten_shop + (km ? ' • ' + km : '')) + '</option>';
-      }).join('') || '<option value="">' + (active ? 'Không tìm thấy shop' : 'Lọc hoặc nhập mã shop trước') + '</option>';
-      if (shops.slice(0, 50).some(function(s) { return s.shop_id === old; })) select.value = old;
-      document.getElementById('evCount').textContent = !active ? '' : shops.length + ' shop phù hợp' + (shops.length > 50 ? ', đang hiện 50, hãy lọc thêm.' : '.');
-      if (select.value !== old || !shops.length) fillEvalTargets();
-      showShopInfo();
+      var drafts = evKeyShops(Object.keys(draftStore('eval')));
+      var recent = evKeyShops(draftStore('recent').list || []);
+      var shops;
+      if (active) {
+        shops = evalData.shops.filter(function(s) {
+          var it = picked.byId[s.shop_id];
+          return (!picked.active || !!it) && (!text || fdNorm(s.shop_id + ' ' + s.ten_shop).indexOf(text) >= 0) &&
+            (!low || ((shopById(s.shop_id) || {}).so_eval || {}).alert_level === 'RED');
+        });
+        if (myPos) shops.sort(function(a, b) { var x = distanceKm(a.shop_id), y = distanceKm(b.shop_id); return x === y ? 0 : x < y ? -1 : 1; });
+      } else {
+        var seen = {};
+        shops = drafts.concat(recent).map(function(id) {
+          if (seen[id]) return null;
+          seen[id] = true;
+          return evalData.shops.filter(function(s) { return s.shop_id === id; })[0];
+        }).filter(Boolean);
+      }
+      var count = ['evRegion', 'evProv', 'evAcc'].filter(function(id) { return document.getElementById(id).value; }).length + (low ? 1 : 0);
+      document.getElementById('evFilterBtn').textContent = count ? 'Bộ lọc (' + count + ')' : 'Bộ lọc';
+      var current = document.getElementById('evShop').value;
+      document.getElementById('evList').innerHTML = shops.slice(0, 20).map(function(s) {
+        var tags = [distanceText(distanceKm(s.shop_id)),
+          drafts.indexOf(s.shop_id) >= 0 ? '● Đang nhập dở' : '',
+          recent.indexOf(s.shop_id) >= 0 ? '✓ Đã chấm gần đây' : ''].filter(Boolean).join(' • ');
+        return '<button type="button" class="ev-shop" data-id="' + escapeHtml(s.shop_id) + '" aria-current="' + (s.shop_id === current) + '"><strong>' +
+          escapeHtml(s.shop_id + ' • ' + s.ten_shop) + '</strong>' + (tags ? '<small>' + escapeHtml(tags) + '</small>' : '') + '</button>';
+      }).join('');
+      document.querySelectorAll('#evList [data-id]').forEach(function(b) { b.onclick = function() { pickEvalShop(b.dataset.id); }; });
+      document.getElementById('evCount').textContent = active
+        ? (shops.length ? shops.length + ' shop phù hợp' + (shops.length > 20 ? ', đang hiện 20, hãy gõ thêm.' : '.') : 'Không tìm thấy shop.')
+        : (shops.length ? 'Đang nhập dở và đã chấm gần đây' : 'Gõ mã shop hoặc bấm Gần tôi để tìm.');
     }
+
+    function toggleEvalFilters() {
+      var closed = document.getElementById('evFilters').classList.toggle('hidden');
+      document.getElementById('evFilterBtn').setAttribute('aria-expanded', !closed);
+    }
+
+    function pickEvalShop(id) {
+      var select = document.getElementById('evShop');
+      if (select.value !== id && photoStore.ev.length && !confirm('Ảnh đã chụp nhưng chưa lưu sẽ mất. Vẫn đổi shop?')) return;
+      select.value = id;
+      document.getElementById('evMsg').textContent = '';
+      fillEvalTargets();
+      showShopInfo();
+      document.getElementById('evForm').scrollIntoView({ block: 'start' });
+    }
+
+    // Nút chọn nhanh thay cho ô thả xuống; giá trị vẫn nằm trong ô gốc
+    function decorateEvalForm() {
+      var shopId = document.getElementById('evShop').value;
+      var shop = evalData.shops.filter(function(s) { return s.shop_id === shopId; })[0];
+      document.getElementById('evForm').classList.toggle('picked', !!shop);
+      document.getElementById('evHead').textContent = shop ? shop.shop_id + ' • ' + shop.ten_shop : '';
+      var target = document.getElementById('evTarget');
+      var chips = document.getElementById('evChips');
+      chips.innerHTML = (shop ? shop.targets : []).map(function(t) {
+        var done = evDone[evalData.type + '|' + shopId + '|' + t.id];
+        return '<button type="button" class="ev-chip" data-v="' + escapeHtml(t.id) + '" aria-pressed="' + (target.value === t.id) + '">' + (done ? '✓ ' : '') + (evalData.type === 'PS' ? nganhTag(t) : '') + escapeHtml(t.name) + '</button>';
+      }).join('') || '<span>Chưa có người được phân công</span>';
+      chips.querySelectorAll('[data-v]').forEach(function(b) {
+        b.onclick = function() {
+          target.value = b.dataset.v;
+          target.dispatchEvent(new Event('change', { bubbles: true }));
+          chips.querySelectorAll('[data-v]').forEach(function(x) { x.setAttribute('aria-pressed', x === b); });
+        };
+      });
+      document.querySelectorAll('#evFields [data-score]').forEach(function(input) {
+        var row = document.createElement('div');
+        row.className = 'ev-quick';
+        row.innerHTML = [60, 70, 80, 90, 100].map(function(n) {
+          return '<button type="button" class="ev-chip" data-n="' + n + '"' + (input.disabled ? ' disabled' : '') + '>' + n + '</button>';
+        }).join('');
+        input.parentNode.after(row);
+        var mark = function() { row.querySelectorAll('button').forEach(function(b) { b.setAttribute('aria-pressed', input.value.trim() === b.dataset.n); }); };
+        row.querySelectorAll('button').forEach(function(b) {
+          b.onclick = function() { input.value = b.dataset.n; input.dispatchEvent(new Event('input', { bubbles: true })); };
+        });
+        input.addEventListener('input', mark);
+        mark();
+      });
+      var empty = document.getElementById('evEmpty');
+      if (empty) {
+        var yesNo = document.createElement('div');
+        yesNo.className = 'ev-row';
+        yesNo.innerHTML = ['Không', 'Có'].map(function(v) {
+          return '<button type="button" class="ev-chip" style="flex:1" data-a="' + v + '" aria-pressed="' + (empty.value === v) + '"' + (empty.disabled ? ' disabled' : '') + '>' + v + '</button>';
+        }).join('');
+        empty.parentNode.after(yesNo);
+        yesNo.querySelectorAll('button').forEach(function(b) {
+          b.onclick = function() {
+            empty.value = b.dataset.a;
+            empty.dispatchEvent(new Event('change', { bubbles: true }));
+            yesNo.querySelectorAll('button').forEach(function(x) { x.setAttribute('aria-pressed', x === b); });
+            showEvalProgress();
+          };
+        });
+      }
+      showEvalProgress();
+    }
+
+    function showEvalProgress() {
+      var fields = Array.prototype.slice.call(document.querySelectorAll('#evFields [data-score], #evEmpty'));
+      var done = fields.filter(function(f) { return f.value.trim() !== ''; }).length;
+      document.getElementById('evProgress').textContent = fields.length ? 'Đã nhập ' + done + '/' + fields.length : '';
+    }
+
+    document.addEventListener('input', function(e) { if (e.target.closest('#evFields')) showEvalProgress(); });
 
     function renderRegions() {
       var d = alertsCache;
@@ -4257,11 +4464,7 @@ textarea.form-control{height:auto}
     }
 
     function showEvalDrafts() {
-      var ids = Object.keys(draftStore('eval')).map(function(k) {
-        var p = k.split('|');
-        return p[0] + (p[1] ? ' (' + p[1] + ')' : '');
-      });
-      document.getElementById('evDraft').textContent = ids.length ? 'Phiếu nhập dở, chưa lưu: ' + ids.join(', ') : '';
+      if (evalData) filterEvalShops();
     }
 
     async function loadEval() {
@@ -4272,7 +4475,10 @@ textarea.form-control{height:auto}
       btn.disabled = true;
       renderEvalTypeBar();
       document.getElementById('evWhy').textContent = '';
-      msg.textContent = 'Đang tải...';
+      msg.textContent = '';
+      document.getElementById('evForm').classList.remove('picked');
+      document.getElementById('evList').textContent = 'Đang tải...';
+      document.getElementById('evCount').textContent = '';
       document.getElementById('evShop').innerHTML = '';
       document.getElementById('evTarget').innerHTML = '';
       document.getElementById('evFields').innerHTML = '';
@@ -4280,19 +4486,19 @@ textarea.form-control{height:auto}
         var res = await callServer('apiGetEvalContext', [localStorage.getItem(SESSION_STORAGE_KEY), evAdminType]);
         if (seq !== evLoadSeq) return; // đã chuyển sang lần tải khác
         if (res.unauthorized) { handleLogout(); return; }
-        if (!res.ok) { msg.textContent = res.message; return; }
+        if (!res.ok) { document.getElementById('evList').textContent = res.message; return; }
         evalData = res;
         msg.textContent = '';
         document.getElementById('evTargetLabel').textContent = res.type === 'RS' ? 'Nhân viên trưng bày (RS)' : 'Nhân viên bán hàng (PS)';
-        document.getElementById('evShop').innerHTML = res.shops.map(function(s) {
-          return '<option value="' + escapeHtml(s.shop_id) + '">' + escapeHtml(s.ten_shop) + '</option>';
+        document.getElementById('evShop').innerHTML = '<option value=""></option>' + res.shops.map(function(s) {
+          return '<option value="' + escapeHtml(s.shop_id) + '">' + escapeHtml(s.shop_id + ' • ' + s.ten_shop) + '</option>';
         }).join('');
         ['evSearch', 'evRegion', 'evProv', 'evAcc'].forEach(function(id) { document.getElementById(id).value = ''; });
         document.getElementById('evLow').checked = false;
         filterEvalShops();
         fillEvalTargets();
       } catch (err) {
-        msg.textContent = err.message;
+        document.getElementById('evList').textContent = err.message;
       }
     }
 
@@ -4340,6 +4546,7 @@ textarea.form-control{height:auto}
       var msg = document.getElementById('evMsg');
       if (msg.textContent.indexOf('Đã khôi phục') === 0) msg.textContent = '';
       if (ready) restoreEvalDraft();
+      decorateEvalForm();
       showEvalDrafts();
     }
 
@@ -4370,7 +4577,20 @@ textarea.form-control{height:auto}
         data.geo = geo;
         var res = await callServer('apiSaveEvaluation', [localStorage.getItem(SESSION_STORAGE_KEY), data]);
         if (res.unauthorized) { handleLogout(); return; }
-        if (res.ok) { draftStore('eval', function(all) { delete all[draftId]; }); fillEvalTargets(); }
+        if (res.ok) {
+          draftStore('eval', function(all) { delete all[draftId]; });
+          draftStore('recent', function(all) { all.list = [draftId].concat((all.list || []).filter(function(k) { return k !== draftId; })).slice(0, 5); });
+          evDone[data.loai + '|' + data.shop_id + '|' + data.target_id] = true;
+          fillEvalTargets();
+          if (document.getElementById('evShop').value === data.shop_id) {
+            var next = Array.prototype.filter.call(document.getElementById('evTarget').options, function(o) { return o.value && !evDone[data.loai + '|' + data.shop_id + '|' + o.value]; })[0];
+            if (next) {
+              document.getElementById('evTarget').value = next.value;
+              document.querySelectorAll('#evChips [data-v]').forEach(function(x) { x.setAttribute('aria-pressed', x.dataset.v === next.value); });
+              res.message += ' Tiếp theo: ' + next.text + '.';
+            }
+          }
+        }
         else btn.disabled = false;
         msg.textContent = (res.ok ? '✓ ' : '⚠ ') + res.message;
       } catch (err) {
@@ -4454,7 +4674,7 @@ textarea.form-control{height:auto}
           return '<details style="background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;padding:12px;margin-bottom:8px;"><summary style="cursor:pointer;"><strong>' +
             escapeHtml(first.loai + ' • ' + first.ten_doi_tuong) + '</strong><br><small>TB ' + average(rows) + '% • ' + rows.length + ' phiếu' + extra + '</small></summary>' +
             rows.map(function(e) {
-              return '<div style="border-top:1px solid var(--border-color);padding:8px 0;font-size:14px;"><div><strong>' + e.tong_diem + '%</strong> • ' + escapeHtml(e.thoi_gian.slice(0, 16) + ' • ' + e.ten_shop) + '</div><div>' +
+              return '<div style="border-top:1px solid var(--border-color);padding:8px 0;font-size:14px;"><div><strong>' + e.tong_diem + '%</strong>' + (e.so_phieu ? ' • <strong>' + escapeHtml(e.so_phieu) + '</strong>' : '') + ' • ' + escapeHtml(e.thoi_gian.slice(0, 16) + ' • ' + e.ten_shop) + '</div><div>' +
                 labels.map(function(c) { return c[1] + ': ' + e[c[0]] + '%'; }).join(' · ') +
                 (e.loai === 'PS' ? ' · Trống quầy/thiếu SP: ' + (e.trong_quay === 'Có' || e.thieu_sp === 'Có' ? 'Có' : 'Không') : '') +
                 '</div><div style="color:var(--text-secondary);">Người chấm: ' + escapeHtml(e.nguoi_cham) + escapeHtml(checkinText(e)) + (e.ghi_chu ? ' • ' + escapeHtml(e.ghi_chu) : '') + '</div>' + (e.ghi_chu_them ? '<div>Ghi chú thêm: ' + escapeHtml(e.ghi_chu_them) + '</div>' : '') + photoButton('eval', e.eval_id, e.so_anh) + '</div>';
@@ -5346,14 +5566,15 @@ textarea.form-control{height:auto}
         if (members.length === 0) {
           psListEl.innerHTML = '<div style="font-size:12px;color:var(--text-secondary);padding:8px;">Chưa có PS gắn với điểm bán này.</div>';
         } else {
-          members.forEach(function(ps) {
+          psListEl.innerHTML = nganhSummary(members);
+          sortByNganh(members).forEach(function(ps) {
             var r = document.createElement('div');
             r.className = 'ps-mini-row';
             var telBtn = ps.so_dien_thoai
               ? '<a href="tel:' + escapeHtml(ps.so_dien_thoai) + '" class="call-link-btn">📞 ' + escapeHtml(ps.so_dien_thoai) + '</a>'
               : '';
             r.innerHTML =
-              '<div><strong style="font-size:14px;">' + escapeHtml(ps.ho_ten) + '</strong> <span style="font-size:12px;color:var(--teal);">(' + escapeHtml(ps.ps_id) + ')</span></div>' +
+              '<div>' + nganhTag(ps) + '<strong style="font-size:14px;">' + escapeHtml(ps.ho_ten) + '</strong> <span style="font-size:12px;color:var(--teal);">(' + escapeHtml(ps.ps_id) + ')</span></div>' +
               telBtn;
             psListEl.appendChild(r);
           });
@@ -6587,15 +6808,15 @@ textarea.form-control{height:auto}
       subTabsWrap.classList.toggle('hidden', visibleTabCount <= 1);
 
       if (role === 'Admin') {
-        document.getElementById('dirPageHeading').textContent = 'Danh sách Điểm bán (Shop) & Nhân sự (PS / RS)';
+        document.getElementById('dirPageHeading').textContent = 'Shop & Nhân sự';
       } else if (role === 'RSTL') {
-        document.getElementById('dirPageHeading').textContent = 'Danh sách Điểm bán (Shop) & Nhân viên RS khu vực';
+        document.getElementById('dirPageHeading').textContent = 'Shop & RS';
       } else if (role === 'RS') {
-        document.getElementById('dirPageHeading').textContent = 'Danh sách Điểm bán (Shop) được phân công';
+        document.getElementById('dirPageHeading').textContent = 'Shop của tôi';
       } else if (role === 'Trainer') {
-        document.getElementById('dirPageHeading').textContent = 'Danh sách Nhân viên PS vùng ' + currentProfile.user.vung;
+        document.getElementById('dirPageHeading').textContent = 'Danh sách PS';
       } else {
-        document.getElementById('dirPageHeading').textContent = 'Danh sách Điểm bán (Shop) & Nhân viên PS';
+        document.getElementById('dirPageHeading').textContent = 'Shop & PS';
       }
 
       var regions = data.filters.regions || [];
@@ -6975,7 +7196,9 @@ textarea.form-control{height:auto}
 
       var allPs = directoryCache.psList || [];
 
+      var nganhVal = document.getElementById('psNganhSelect').value || 'ALL';
       filteredPsList = allPs.filter(function(ps) {
+        if (nganhVal !== 'ALL' && (nganhOf(ps) || 'NONE') !== nganhVal) return false;
         if (regionVal !== 'ALL' && ps.vung !== regionVal) return false;
         if (provVal !== 'ALL' && ps.ma_tinh !== provVal) return false;
         if (pstlVal !== 'ALL' && ps.email_pstl !== pstlVal) return false;
@@ -7004,6 +7227,7 @@ textarea.form-control{height:auto}
       var regSelect = document.getElementById('psRegionSelect');
       if (regSelect.options.length > 0) regSelect.selectedIndex = 0;
       document.getElementById('psStatusSelect').value = 'ALL';
+      document.getElementById('psNganhSelect').value = 'ALL';
       populatePsCascadingFilters('region');
       document.getElementById('psProvinceSelect').value = 'ALL';
       document.getElementById('psPstlSelect').value = 'ALL';
@@ -7054,7 +7278,7 @@ textarea.form-control{height:auto}
         tr.innerHTML =
           '<td><span class="shop-id-code">' + escapeHtml(ps.ps_id) + '</span></td>' +
           '<td>' +
-            '<div style="font-weight:700;color:var(--text-primary);">' + escapeHtml(ps.ho_ten) + '</div>' +
+            '<div style="font-weight:700;color:var(--text-primary);">' + nganhTag(ps) + escapeHtml(ps.ho_ten) + '</div>' +
             '<div style="font-size:12px;color:var(--text-secondary);">SĐT: ' + escapeHtml(ps.so_dien_thoai || '—') + '</div>' +
           '</td>' +
           '<td>' +
@@ -7092,7 +7316,7 @@ textarea.form-control{height:auto}
             '</div>' +
             '<span style="font-size:12px;font-weight:600;color:var(--teal);">' + escapeHtml(ps.ten_tinh) + '</span>' +
           '</div>' +
-          '<div class="shop-card-name">' + escapeHtml(ps.ho_ten) + '</div>' +
+          '<div class="shop-card-name">' + nganhTag(ps) + escapeHtml(ps.ho_ten) + '</div>' +
           '<div class="shop-card-addr">🏬 <strong>' + escapeHtml(ps.shop_id) + '</strong> • ' + escapeHtml(ps.ten_shop) + '</div>' +
           '<div class="shop-card-meta">' +
             '<span>PSTL: <strong>' + escapeHtml(ps.ten_pstl) + '</strong></span>' +
@@ -7326,7 +7550,8 @@ textarea.form-control{height:auto}
         if (members.length === 0) {
           psBox.innerHTML = '<div style="font-size:14px;color:var(--text-secondary);padding:10px;">Chưa có nhân viên PS nào gắn với điểm bán này.</div>';
         } else {
-          members.forEach(function(ps) {
+          psBox.innerHTML = nganhSummary(members);
+          sortByNganh(members).forEach(function(ps) {
             var row = document.createElement('div');
             row.className = 'ps-mini-row';
             row.style.cursor = 'pointer';
@@ -7339,7 +7564,7 @@ textarea.form-control{height:auto}
             row.innerHTML =
               '<div>' +
                 '<div style="font-size:14px;font-weight:700;color:var(--text-primary);">' +
-                  escapeHtml(ps.ho_ten) + ' <span style="font-weight:600;color:var(--teal);">(' + escapeHtml(ps.ps_id) + ')</span>' +
+                  nganhTag(ps) + escapeHtml(ps.ho_ten) + ' <span style="font-weight:600;color:var(--teal);">(' + escapeHtml(ps.ps_id) + ')</span>' +
                 '</div>' +
                 '<div style="font-size:12px;color:var(--text-secondary);">Trạng thái: ' + escapeHtml(ps.trang_thai) + ' • Bấm để xem hồ sơ</div>' +
               '</div>' +
@@ -7384,6 +7609,7 @@ textarea.form-control{height:auto}
       stPill.className = 'status-pill ' + (isActive ? 'status-active' : 'status-inactive');
 
       var metaItems = [
+        { label: 'Ngành hàng', val: nganhOf(ps) || 'Chưa phân ngành' },
         { label: 'Điểm bán làm việc', val: ps.ten_shop + ' (' + ps.shop_id + ')' },
         { label: 'Địa chỉ điểm bán', val: ps.dia_chi_shop || '—' },
         { label: 'Tỉnh / Thành phố & Vùng', val: ps.ten_tinh + (ps.vung ? ' • Vùng ' + ps.vung : '') },
@@ -7493,7 +7719,8 @@ textarea.form-control{height:auto}
       myPos = null;
       ['trRegion', 'trProv', 'trAcc'].forEach(function(id) { document.getElementById(id).value = ''; });
       trainingData = null; evalData = null; evLoadSeq++;
-      asTab = 'training'; adminEvalMode = 'history'; evAdminType = 'PS';
+      asTab = 'training'; adminEvalMode = 'history'; evAdminType = 'PS'; evDone = {};
+      document.getElementById('evForm').classList.remove('picked');
     }
 
     async function handleLogout() {
@@ -7514,6 +7741,14 @@ textarea.form-control{height:auto}
     // ========================================================================
     // BỘ MÔ PHỎNG SERVER DÙNG CHO KHUNG PREVIEW TRỰC TIẾP (ĐỒNG BỘ 100% LOGIC)
     // ========================================================================
+    function computeMockShopRegion(shopId) {
+      var sc = window.__mockEvalRegions || {};
+      return sc[shopId];
+    }
+    function mockPsEvals(psId) {
+      return (window.__mockEvals || []).filter(function(e) { return e.loai === 'PS' && e.doi_tuong === psId; })
+        .map(function(e) { return { so_phieu: e.so_phieu, thoi_gian: e.thoi_gian, diem: e.tong_diem }; }).reverse();
+    }
     function mockServerRouter(fnName, args) {
       if (fnName === 'apiGetServerTime') return { ok: true, now: Date.now() };
       if (fnName === 'apiGetEvaluations') {
@@ -7540,8 +7775,12 @@ textarea.form-control{height:auto}
           khoang_cach_m: args[1].geo ? 120 : '', do_chinh_xac_m: 20,
           ghi_chu: args[1].ghi_chu, ghi_chu_them: args[1].ghi_chu_them, trong_quay: args[1].trong_quay, thieu_sp: args[1].thieu_sp };
         Object.keys(args[1].scores).forEach(function(k) { record[k] = Number(String(args[1].scores[k]).replace(',', '.')); });
-        (window.__mockEvals = window.__mockEvals || []).push(record);
-        return { ok: true, message: 'Đã lưu phiếu (Preview). Điểm trung bình: ' + Math.round(avg * 10) / 10 + '%.' };
+        window.__mockEvals = window.__mockEvals || [];
+        var vung = (computeMockShopRegion(shopRec.shop_id) || 'X').charAt(0);
+        var prefix = evCtx.type + '-' + vung + '-' + record.thoi_gian.slice(2, 4) + record.thoi_gian.slice(5, 7) + '-';
+        record.so_phieu = prefix + ('000' + (window.__mockEvals.filter(function(e) { return String(e.so_phieu).indexOf(prefix) === 0; }).length + 1)).slice(-4);
+        window.__mockEvals.push(record);
+        return { ok: true, message: 'Đã lưu phiếu ' + record.so_phieu + ' (Preview). Điểm trung bình: ' + Math.round(avg * 10) / 10 + '%.' };
       }
       if (fnName === 'apiGetShopDetail') {
         var al = mockServerRouter('apiGetSoAlertsData', [args[0], '']);
@@ -7550,7 +7789,7 @@ textarea.form-control{height:auto}
         var members = al.permissions.canViewPS ? (found.ps_members || []) : [];
         return { ok: true, so_history: (found.so_history || []).slice(-12), hasCourseSheet: true,
           actions: (found.actions || []).map(function(a) { return { thang: a.thang, loai: a.loai, trang_thai: a.trang_thai, han_xu_ly: a.han_xu_ly, ghi_chu: a.ghi_chu, nguoi_phu_trach: a.ten_nguoi_phu_trach, nguoi_tao: a.ten_nguoi_tao }; }),
-          ps: members.map(function(p) { return { ps_id: p.ps_id, ho_ten: p.ho_ten, courses: [],
+          ps: members.map(function(p) { return { ps_id: p.ps_id, ho_ten: p.ho_ten, nganh: p.nganh, courses: [], shopEvals: mockPsEvals(p.ps_id),
             scores: (window.__mockScores || []).filter(function(s) { return s.ps_id === p.ps_id; }) }; }) };
       }
       if (fnName === 'apiGetCourseOverview') {
@@ -7558,7 +7797,7 @@ textarea.form-control{height:auto}
         mockServerRouter('apiGetSessionProfile', [args[0]]);
         var list = window.__mockTrainingScope(mail);
         if (!list) return { ok: false, message: 'Chỉ Admin và Trainer được xem mục Đào tạo.' };
-        return { ok: true, ps: list.map(function(p, i) { return { ps_id: p.ps_id, ho_ten: p.ho_ten, shop_id: p.shop_id, ten_shop: '',
+        return { ok: true, ps: list.map(function(p, i) { return { ps_id: p.ps_id, ho_ten: p.ho_ten, nganh: p.nganh, shop_id: p.shop_id, ten_shop: '', shopEvals: mockPsEvals(p.ps_id),
           courses: i % 2 ? [] : [{ ten_khoa: 'Lineup AV', ngay_hoc: '2026-12-15', trang_thai: 'Đã học', ghi_chu: '' }],
           scores: (window.__mockScores || []).filter(function(s) { return s.ps_id === p.ps_id; }) }; }) };
       }
@@ -7648,19 +7887,19 @@ textarea.form-control{height:auto}
       ];
 
       var mockPS = [
-        { ps_id: 'PS001', ho_ten: 'Nguyễn Văn Hải', shop_id: 'SH001', email_pstl: 'pstl.hn.demo@gmail.com', so_dien_thoai: '0901123401', trang_thai: 'Active' },
-        { ps_id: 'PS002', ho_ten: 'Trần Thị Mai', shop_id: 'SH001', email_pstl: 'pstl.hn.demo@gmail.com', so_dien_thoai: '0901123402', trang_thai: 'Active' },
-        { ps_id: 'PS003', ho_ten: 'Lê Hoàng Nam', shop_id: 'SH002', email_pstl: 'pstl.hn.demo@gmail.com', so_dien_thoai: '0901123403', trang_thai: 'Active' },
-        { ps_id: 'PS004', ho_ten: 'Phạm Minh Đức', shop_id: 'SH003', email_pstl: 'pstl.hn.demo@gmail.com', so_dien_thoai: '0901123404', trang_thai: 'Active' },
-        { ps_id: 'PS005', ho_ten: 'Hoàng Thị Lan', shop_id: 'SH004', email_pstl: 'pstl.qt.demo@gmail.com', so_dien_thoai: '0901123405', trang_thai: 'Active' },
-        { ps_id: 'PS006', ho_ten: 'Nguyễn Quốc Tuấn', shop_id: 'SH005', email_pstl: 'pstl.dn.demo@gmail.com', so_dien_thoai: '0901123406', trang_thai: 'Active' },
-        { ps_id: 'PS007', ho_ten: 'Đặng Ngọc Bích', shop_id: 'SH006', email_pstl: 'pstl.dn.demo@gmail.com', so_dien_thoai: '0901123407', trang_thai: 'Active' },
-        { ps_id: 'PS008', ho_ten: 'Võ Minh Khôi', shop_id: 'SH007', email_pstl: 'pstl.dn.demo@gmail.com', so_dien_thoai: '0901123408', trang_thai: 'Active' },
-        { ps_id: 'PS009', ho_ten: 'Phan Gia Bảo', shop_id: 'SH008', email_pstl: 'pstl.hcm.demo@gmail.com', so_dien_thoai: '0901123409', trang_thai: 'Active' },
-        { ps_id: 'PS010', ho_ten: 'Lê Thảo Vy', shop_id: 'SH008', email_pstl: 'pstl.hcm.demo@gmail.com', so_dien_thoai: '0901123410', trang_thai: 'Active' },
-        { ps_id: 'PS011', ho_ten: 'Trịnh Công Thành', shop_id: 'SH009', email_pstl: 'pstl.hcm.demo@gmail.com', so_dien_thoai: '0901123411', trang_thai: 'Active' },
-        { ps_id: 'PS012', ho_ten: 'Đinh Thu Thủy', shop_id: 'SH010', email_pstl: 'pstl.hcm.demo@gmail.com', so_dien_thoai: '0901123412', trang_thai: 'Active' },
-        { ps_id: 'PS013', ho_ten: 'Lâm Quốc Việt', shop_id: 'SH011', email_pstl: 'pstl.ct.demo@gmail.com', so_dien_thoai: '0901123413', trang_thai: 'Active' },
+        { ps_id: 'PS001', ho_ten: 'Nguyễn Văn Hải', shop_id: 'SH001', email_pstl: 'pstl.hn.demo@gmail.com', so_dien_thoai: '0901123401', nganh: 'AV', trang_thai: 'Active' },
+        { ps_id: 'PS002', ho_ten: 'Trần Thị Mai', shop_id: 'SH001', email_pstl: 'pstl.hn.demo@gmail.com', so_dien_thoai: '0901123402', nganh: 'HA', trang_thai: 'Active' },
+        { ps_id: 'PS003', ho_ten: 'Lê Hoàng Nam', shop_id: 'SH002', email_pstl: 'pstl.hn.demo@gmail.com', so_dien_thoai: '0901123403', nganh: 'CE', trang_thai: 'Active' },
+        { ps_id: 'PS004', ho_ten: 'Phạm Minh Đức', shop_id: 'SH003', email_pstl: 'pstl.hn.demo@gmail.com', so_dien_thoai: '0901123404', nganh: 'AV', trang_thai: 'Active' },
+        { ps_id: 'PS005', ho_ten: 'Hoàng Thị Lan', shop_id: 'SH004', email_pstl: 'pstl.qt.demo@gmail.com', so_dien_thoai: '0901123405', nganh: 'HA', trang_thai: 'Active' },
+        { ps_id: 'PS006', ho_ten: 'Nguyễn Quốc Tuấn', shop_id: 'SH005', email_pstl: 'pstl.dn.demo@gmail.com', so_dien_thoai: '0901123406', nganh: 'CE', trang_thai: 'Active' },
+        { ps_id: 'PS007', ho_ten: 'Đặng Ngọc Bích', shop_id: 'SH006', email_pstl: 'pstl.dn.demo@gmail.com', so_dien_thoai: '0901123407', nganh: 'AV', trang_thai: 'Active' },
+        { ps_id: 'PS008', ho_ten: 'Võ Minh Khôi', shop_id: 'SH007', email_pstl: 'pstl.dn.demo@gmail.com', so_dien_thoai: '0901123408', nganh: 'HA', trang_thai: 'Active' },
+        { ps_id: 'PS009', ho_ten: 'Phan Gia Bảo', shop_id: 'SH008', email_pstl: 'pstl.hcm.demo@gmail.com', so_dien_thoai: '0901123409', nganh: 'CE', trang_thai: 'Active' },
+        { ps_id: 'PS010', ho_ten: 'Lê Thảo Vy', shop_id: 'SH008', email_pstl: 'pstl.hcm.demo@gmail.com', so_dien_thoai: '0901123410', nganh: 'AV', trang_thai: 'Active' },
+        { ps_id: 'PS011', ho_ten: 'Trịnh Công Thành', shop_id: 'SH009', email_pstl: 'pstl.hcm.demo@gmail.com', so_dien_thoai: '0901123411', nganh: 'HA', trang_thai: 'Active' },
+        { ps_id: 'PS012', ho_ten: 'Đinh Thu Thủy', shop_id: 'SH010', email_pstl: 'pstl.hcm.demo@gmail.com', so_dien_thoai: '0901123412', nganh: 'CE', trang_thai: 'Active' },
+        { ps_id: 'PS013', ho_ten: 'Lâm Quốc Việt', shop_id: 'SH011', email_pstl: 'pstl.ct.demo@gmail.com', so_dien_thoai: '0901123413', nganh: 'AV', trang_thai: 'Active' },
         { ps_id: 'PS014', ho_ten: 'Nguyễn Kim Ngân', shop_id: 'SH012', email_pstl: 'pstl.ct.demo@gmail.com', so_dien_thoai: '0901123414', trang_thai: 'Active' }
       ];
 
@@ -7727,9 +7966,11 @@ textarea.form-control{height:auto}
         var role = sc.u.vai_tro;
         var type = role === 'Admin' ? (loai === 'RS' ? 'RS' : 'PS') : role === 'RSTL' ? 'RS' : (role === 'FOE' || role === 'PSTL' || role === 'Trainer') ? 'PS' : '';
         if (!type) return null;
+        window.__mockEvalRegions = window.__mockEvalRegions || {};
+        sc.shops.forEach(function(s) { window.__mockEvalRegions[s.shop_id] = (sc.pMap[s.ma_tinh] || {}).vung; });
         return { ok: true, type: type, shops: sc.shops.map(function(s) {
           return { shop_id: s.shop_id, ten_shop: s.ten_shop, targets: type === 'PS'
-            ? sc.ps.filter(function(p) { return p.shop_id === s.shop_id; }).map(function(p) { return { id: p.ps_id, name: p.ho_ten }; })
+            ? sc.ps.filter(function(p) { return p.shop_id === s.shop_id; }).map(function(p) { return { id: p.ps_id, name: p.ho_ten, nganh: p.nganh }; })
             : (s.email_rs ? [{ id: s.email_rs, name: s.email_rs }] : []) };
         }) };
       };
@@ -7819,7 +8060,7 @@ textarea.form-control{height:auto}
             vung: pv.vung || '',
             email_pstl: ps.email_pstl,
             ten_pstl: pstlU.ho_ten,
-            so_dien_thoai: ps.so_dien_thoai,
+            so_dien_thoai: ps.so_dien_thoai, nganh: ps.nganh,
             trang_thai: ps.trang_thai
           };
         }) : [];
@@ -8650,13 +8891,24 @@ textarea.form-control{height:auto}
   function items(){return Array.prototype.slice.call(nav.querySelectorAll('[data-nav-id]'));}
   function sync(){more.classList.toggle('active',!!nav.querySelector('.nav-extra.active'));}
   function build(){
-    var all=items(); if(all.length<=5){more.remove(); return;}
+    var all=items(); if(!all.length){more.remove(); return;}
     var rank=function(b){var i=PRIORITY.indexOf(b.dataset.navId); return i<0?99:i;};
-    var main=all.slice().sort(function(a,b){return rank(a)-rank(b);}).slice(0,4);
+    var main=all.length<=4?all:all.slice().sort(function(a,b){return rank(a)-rank(b);}).slice(0,4);
     all.forEach(function(b){b.classList.toggle('nav-extra',main.indexOf(b)<0);});
     nav.appendChild(more); sync();
   }
+  // Thông tin tài khoản nằm đầu bảng Thêm, các thao tác nằm cuối
+  var who=document.createElement('div'); who.className='more-account';
+  panel.insertBefore(who,grid);
+  var pass=document.createElement('button'); pass.type='button'; pass.className='btn-soft more-action'; pass.textContent='🔑 Đổi mật khẩu';
+  pass.onclick=function(){close(); openPasswordModal();};
+  var out=document.createElement('button'); out.type='button'; out.className='btn-soft more-action more-logout'; out.textContent='⎋ Thoát';
+  out.onclick=function(){close(); askLogout();};
+  panel.insertBefore(pass,panel.querySelector('.theme-btn'));
+  panel.appendChild(out);
   more.onclick=function(){
+    who.innerHTML='';
+    ['mobileUserName','mobileUserMeta'].forEach(function(id){var d=document.createElement('div'); d.textContent=document.getElementById(id).textContent; who.appendChild(d);});
     grid.innerHTML='';
     nav.querySelectorAll('.nav-extra').forEach(function(src){
       var c=document.createElement('button'); c.type='button'; c.innerHTML=src.innerHTML; if(src.classList.contains('active')) c.className='active';
@@ -8849,7 +9101,7 @@ document.addEventListener('click',function(e){
       return item(a.loai+' • '+a.trang_thai,['Kỳ '+a.thang+(a.han_xu_ly?' • Hạn '+a.han_xu_ly:''),'Phụ trách: '+a.nguoi_phu_trach+' • Người giao: '+a.nguoi_tao,a.ghi_chu]);
     }).join('')||note('Chưa có phiếu nào trong phạm vi bạn được xem.');
     panes[2].innerHTML=res.ps.map(function(p){
-      return '<h4 style="margin:12px 0 8px;color:var(--text-primary)">'+escapeHtml(p.ho_ten+' ('+p.ps_id+')')+'</h4>'+
+      return '<h4 style="margin:12px 0 8px;color:var(--text-primary)">'+nganhTag(p)+escapeHtml(p.ho_ten+' ('+p.ps_id+')')+retrainTag(p)+'</h4>'+shopEvalHtml(p)+
         '<strong style="font-size:14px">Khóa đã học</strong>'+(p.courses.map(function(k){return item(k.ten_khoa,[[k.ngay_hoc,k.trang_thai].filter(Boolean).join(' • '),k.ghi_chu]);}).join('')||note('Chưa có dữ liệu khóa học.'))+
         '<strong style="font-size:14px">Điểm gần đây</strong>'+(p.scores.map(function(s){return item(s.ten_bai+': '+s.diem+'%',['Tháng '+s.thang]);}).join('')||note('Chưa có điểm.'));
     }).join('')||note('Shop chưa có PS trong phạm vi của bạn.');
@@ -8860,10 +9112,10 @@ document.addEventListener('click',function(e){
 (function(){
   var view=document.getElementById('view-training'), box=document.createElement('div'), data=null, shown=30;
   Array.prototype.forEach.call(view.children,function(c){c.style.display='none';});
-  box.innerHTML='<div class="page-header"><h2>Đào tạo PS</h2></div><div class="stats-grid" id="coSum" style="grid-template-columns:repeat(3,1fr);gap:8px"></div>'+
+  box.innerHTML='<div class="page-header"><h2>Đào tạo PS</h2></div><div class="stats-grid" id="coSum" style="grid-template-columns:repeat(2,1fr);gap:8px"></div>'+
     '<div class="card"><label class="form-label" for="coCourse">Khóa đào tạo</label><select id="coCourse" class="form-control"></select>'+
     '<label class="form-label" for="coState" style="margin-top:10px">Tình trạng</label><select id="coState" class="form-control"><option value="">Tất cả PS</option><option value="yes">Đã tham gia</option><option value="no">Chưa tham gia</option></select>'+
-    '<input id="coText" class="form-control" style="margin-top:10px" placeholder="Tìm mã PS, tên, shop" aria-label="Tìm PS"></div><p id="coCount" class="upd" style="margin-top:12px"></p><div id="coList"></div>';
+    '<input id="coText" class="form-control" style="margin-top:10px" placeholder="Tìm mã PS, tên, shop" aria-label="Tìm PS"><label style="display:flex;align-items:center;gap:8px;min-height:44px;margin-top:6px"><input type="checkbox" id="coRetrain"> Chỉ PS cần đào tạo lại (phiếu gần nhất dưới '+RETRAIN_BELOW+'%)</label></div><p id="coCount" class="upd" style="margin-top:12px"></p><div id="coList"></div>';
   view.appendChild(box);
   function el(i){return document.getElementById(i);}
   // Trạng thái có chữ chưa/vắng/hủy/đăng ký thì không tính là đã tham gia
@@ -8873,18 +9125,19 @@ document.addEventListener('click',function(e){
   function render(){
     var course=el('coCourse').value, state=el('coState').value, q=fdNorm(el('coText').value.trim());
     var yes=data.filter(function(p){return took(p,course);}).length;
-    el('coSum').innerHTML=stat('PS quản lý',data.length)+stat('Đã tham gia',yes)+stat('Chưa tham gia',data.length-yes);
-    var rows=data.filter(function(p){return (!state||took(p,course)===(state==='yes'))&&(!q||fdNorm([p.ps_id,p.ho_ten,p.shop_id,p.ten_shop].join(' ')).indexOf(q)>=0);});
+    el('coSum').innerHTML=stat('PS quản lý',data.length)+stat('Đã tham gia',yes)+stat('Chưa tham gia',data.length-yes)+stat('Cần đào tạo lại',data.filter(needsRetrain).length);
+    var retrain=el('coRetrain').checked;
+    var rows=data.filter(function(p){return (!retrain||needsRetrain(p))&&(!state||took(p,course)===(state==='yes'))&&(!q||fdNorm([p.ps_id,p.ho_ten,p.shop_id,p.ten_shop].join(' ')).indexOf(q)>=0);});
     el('coCount').textContent=rows.length+' PS phù hợp';
     el('coList').innerHTML=rows.slice(0,shown).map(function(p){
       var n=p.courses.filter(joined).length;
-      return '<details class="card" style="margin-bottom:8px"><summary style="cursor:pointer;min-height:44px"><strong>'+escapeHtml(p.ho_ten)+'</strong> • '+n+' khóa<br><small>'+escapeHtml([p.ps_id,p.shop_id,p.ten_shop].filter(Boolean).join(' • '))+'</small></summary>'+
+      return '<details class="card" style="margin-bottom:8px"><summary style="cursor:pointer;min-height:44px">'+nganhTag(p)+'<strong>'+escapeHtml(p.ho_ten)+'</strong> • '+n+' khóa'+retrainTag(p)+'<br><small>'+escapeHtml([p.ps_id,p.shop_id,p.ten_shop].filter(Boolean).join(' • '))+'</small></summary>'+
         '<p style="margin:10px 0 4px"><strong>Khóa học</strong></p>'+(p.courses.map(function(c){return '<p style="margin:4px 0">'+escapeHtml([c.ten_khoa,c.ngay_hoc,c.trang_thai,c.ghi_chu].filter(Boolean).join(' • '))+'</p>';}).join('')||'<p>Chưa có dữ liệu.</p>')+
-        '<p style="margin:10px 0 4px"><strong>Kết quả</strong></p>'+(p.scores.map(function(s){return '<p style="margin:4px 0">'+escapeHtml(s.ten_bai+': '+s.diem+'% • tháng '+s.thang)+'</p>';}).join('')||'<p>Chưa có điểm.</p>')+'</details>';
+        shopEvalHtml(p)+'<p style="margin:10px 0 4px"><strong>Kết quả</strong></p>'+(p.scores.map(function(s){return '<p style="margin:4px 0">'+escapeHtml(s.ten_bai+': '+s.diem+'% • tháng '+s.thang)+'</p>';}).join('')||'<p>Chưa có điểm.</p>')+'</details>';
     }).join('');
     if(rows.length>shown){var m=document.createElement('button'); m.type='button'; m.className='btn-soft'; m.textContent='Xem thêm ('+(rows.length-shown)+')'; m.style.minHeight='48px'; m.onclick=function(){shown+=30; render();}; el('coList').appendChild(m);}
   }
-  ['coCourse','coState','coText'].forEach(function(i){el(i).addEventListener(i==='coText'?'input':'change',function(){shown=30; if(data) render();});});
+  ['coCourse','coState','coText','coRetrain'].forEach(function(i){el(i).addEventListener(i==='coText'?'input':'change',function(){shown=30; if(data) render();});});
   window.loadTraining=async function(){
     el('coList').textContent='Đang tải...'; data=null;
     var res;
@@ -8910,5 +9163,40 @@ document.addEventListener('click',function(e){
   };
 })();
 </script>
+<style id="ui-account-in-more">
+@media (max-width:768px){
+ .mobile-topbar{display:none!important}
+ .main-area{padding-top:calc(16px + env(safe-area-inset-top,0px))!important}
+ .more-account{padding:8px 4px 4px;font-size:14px;color:var(--text-secondary)}
+ .more-account div:first-child{font-size:16px;font-weight:700;color:var(--text-primary)}
+ .more-panel>.more-action,.more-panel>.theme-btn{width:100%;min-height:48px;margin-top:8px;justify-content:center;font-size:14px;background:var(--aqua-subtle);color:var(--text-primary)}
+ .more-panel>.more-logout{margin-top:20px;color:var(--red)}
+}
+.logout-ask{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(3,20,23,.55)}
+.logout-ask>div{width:100%;max-width:340px;background:var(--bg-card);color:var(--text-primary);border-radius:20px;padding:20px}
+.logout-ask p{margin:0 0 16px;font-size:16px;font-weight:700;text-align:center}
+.logout-ask button{width:100%;min-height:48px;margin-top:8px;border:0;border-radius:14px;font:inherit;font-weight:700;cursor:pointer;background:var(--aqua-subtle);color:var(--text-primary)}
+.logout-ask button[data-yes]{background:#B3261E;color:#fff}
+</style>
+<script id="ask-logout">
+// Hộp hỏi nằm trong trang, vì confirm() của trình duyệt có thể không chạy trong app Android
+function askLogout(){
+  if(document.querySelector('.logout-ask')) return;
+  var box=document.createElement('div'); box.className='logout-ask';
+  box.innerHTML='<div role="dialog" aria-modal="true" aria-label="Đăng xuất"><p>Bạn muốn đăng xuất?</p><button type="button" data-yes>Đăng xuất</button><button type="button" data-no>Ở lại</button></div>';
+  box.onclick=function(e){
+    if(e.target.hasAttribute('data-yes')){box.remove(); handleLogout();}
+    else if(e.target===box||e.target.hasAttribute('data-no')) box.remove();
+  };
+  document.body.appendChild(box);
+  box.querySelector('[data-no]').focus();
+}
+</script>
+<style id="ui-gon">
+.page-header p:not(#soExistingMetaText){display:none!important}
+.btn-soft,.btn-outline,.bottom-tab-item,.nav-item,.form-label,label,.stat-label,.role-badge,.more-grid button{font-weight:500!important}
+.bottom-tab-item.active,.nav-item.active,h1,h2,h3,.stat-value,.card-title,.btn-primary{font-weight:700!important}
+.bottom-tab-item span{white-space:nowrap}
+</style>
 </body>
 </html>
