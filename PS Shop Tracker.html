@@ -1569,6 +1569,14 @@ textarea.form-control{height:auto}
   .ng-none{border-style:dashed;border-color:var(--border-color);color:var(--text-secondary);font-weight:400}
   .ev-chip[aria-pressed="true"] .ng-tag{border-color:var(--on-aqua);color:var(--on-aqua)}
 </style>
+<style id="ui-ps-need">
+.pn-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.pn-chips button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-primary);font-family:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.pn-chips button[aria-pressed="true"]{background:var(--aqua-splash);color:#101C40;border-color:transparent}
+.pn-flag{margin-top:6px;padding:8px 10px;border-radius:10px;font-size:13px;font-weight:700}
+.pn-low{background:var(--orange-bg);color:var(--orange)}
+.pn-train{background:var(--red-bg);color:var(--red)}
+</style>
 </head>
 <body>
 
@@ -4791,7 +4799,7 @@ textarea.form-control{height:auto}
 
     function investHtml(p) {
       if (p.avg !== null && p.eligible) return ''; // đạt mức thì không cần hiển thị
-      if (p.avg !== null) return '<strong style="color:var(--orange);">⚠ Low performance</strong>'; // chỉ cảnh báo, không diễn giải
+      if (p.avg !== null) return '<strong style="color:var(--orange);">⚠ Low performance · Shop TB ' + Math.round(p.avg / 1e6).toLocaleString('vi-VN') + ' tr/tháng · ' + (p.so_ps || 1) + ' PS cần ' + Math.round(p.min / 1e6).toLocaleString('vi-VN') + ' tr</strong>';
       return '<strong style="color:var(--text-secondary);">○ Chưa đủ 3 tháng dữ liệu (' + p.count + '/3)</strong><br><small>Kỳ ' + p.months[0] + ' đến ' + p.months[2] + ' • Tối thiểu ' + formatTrieu(p.min) + '</small>';
     }
 
@@ -8549,7 +8557,7 @@ textarea.form-control{height:auto}
             so_history: (function(n) { return [0, 1, 2].map(function(i) { return { m: '2026-' + (i === 0 ? '09' : i === 1 ? '10' : '11'), v: 400000000 + (n % 2 ? -1 : 1) * i * 40000000 }; }); })(Number(s.shop_id.slice(2))),
             ps_invest: scA.perms.canViewPS ? (function(n) {
               var avg = n % 4 === 0 ? null : 250000000 + (n % 4) * 70000000;
-              return { months: ['2026-09', '2026-10', '2026-11'], count: avg === null ? 2 : 3, avg: avg, min: 350000000, eligible: avg !== null && avg >= 350000000 };
+              return { months: ['2026-09', '2026-10', '2026-11'], count: avg === null ? 2 : 3, avg: avg, so_ps: membersA.length || 1, min: 350000000 * (membersA.length || 1), eligible: avg !== null && avg >= 350000000 * (membersA.length || 1) };
             })(Number(s.shop_id.slice(2))) : null,
             actions_total: actsA.length,
             actions_open: actsA.filter(function(x) { return x.trang_thai !== 'Đã xong'; }).length,
@@ -9198,5 +9206,89 @@ function askLogout(){
 .bottom-tab-item.active,.nav-item.active,h1,h2,h3,.stat-value,.card-title,.btn-primary{font-weight:700!important}
 .bottom-tab-item span{white-space:nowrap}
 </style>
+<script id="ui-ps-need-js">
+(function(){
+  var PASS=80, mode='ALL', data=null, key=null, loading=false, last=[];
+  var orig=window.renderPsResults;
+  function isTrainer(){return !!(currentProfile&&currentProfile.user&&currentProfile.user.vai_tro==='Trainer');}
+  function active(p){return String(p.trang_thai).toLowerCase()==='active';}
+  var bar=document.createElement('div'); bar.className='pn-chips hidden';
+  var wrap=document.getElementById('desktopPsWrap'); wrap.parentNode.insertBefore(bar,wrap);
+  async function load(){
+    loading=true; var dc=directoryCache, out={last:{},error:''};
+    try{
+      await loadSoAlertsData();
+      var res=await callServer('apiGetEvaluations',[localStorage.getItem(SESSION_STORAGE_KEY)]);
+      if(!res.ok) out.error=res.message||'Không tải được phiếu chấm.';
+      else res.items.forEach(function(e){ // đã xếp mới nhất trước
+        if(e.loai==='PS'&&!out.last[e.doi_tuong]) out.last[e.doi_tuong]=e;});
+      if(!alertsCache) out.error='Không tải được dữ liệu SO.';
+    }catch(e){out.error='Lỗi kết nối, chưa tính được PS cần đào tạo.';}
+    loading=false; if(dc!==directoryCache) return;
+    data=out; key=dc; applyPsFilters();
+  }
+  function info(p,count,inv){
+    var r={low:null,train:null};
+    if(!active(p)) return r;
+    var i=inv[p.shop_id], n=count[p.shop_id]||1;
+    // Ngưỡng = mức tối thiểu mỗi PS x số PS đang làm tại shop
+    if(i&&i.so_ps) n=i.so_ps;
+    var need=i?(i.so_ps?i.min:i.min*n):0; // server mới đã nhân sẵn số PS
+    if(i&&i.avg!==null&&i.avg<need) r.low={avg:i.avg,n:n,need:need};
+    var e=data.last[p.ps_id];
+    if(e&&e.tong_diem<PASS) r.train=e.tong_diem;
+    return r;
+  }
+  function tr(v){return Math.round(v/1e6).toLocaleString('vi-VN');}
+  window.renderPsResults=function(list){
+    last=list;
+    if(!isTrainer()){bar.classList.add('hidden'); return orig(list);}
+    bar.classList.remove('hidden');
+    if(key!==directoryCache){
+      orig(list); bar.innerHTML='<span class="upd">Đang xác định PS cần đào tạo...</span>';
+      if(!loading) load(); return;
+    }
+    var count={}, inv={};
+    directoryCache.psList.forEach(function(p){if(active(p)) count[p.shop_id]=(count[p.shop_id]||0)+1;});
+    ((alertsCache&&alertsCache.items)||[]).forEach(function(it){inv[it.shop_id]=it.ps_invest;});
+    var rows=list.map(function(p){return {p:p,f:info(p,count,inv)};});
+    var nLow=rows.filter(function(r){return r.f.low;}).length, nTrain=rows.filter(function(r){return r.f.train!==null;}).length;
+    var rank=function(r){return r.f.low&&r.f.train!==null?0:(r.f.train!==null?1:(r.f.low?2:3));};
+    var shown=rows.filter(function(r){return mode==='ALL'||(mode==='LOW'?r.f.low:r.f.train!==null);})
+      .sort(function(a,b){return rank(a)-rank(b)||(a.f.train===null?101:a.f.train)-(b.f.train===null?101:b.f.train);});
+    bar.innerHTML='';
+    [['ALL','Tất cả · '+rows.length],['LOW','⚠ Low performance · '+nLow],['TRAIN','● Cần đào tạo lại · '+nTrain]].forEach(function(m){
+      var b=document.createElement('button'); b.type='button'; b.textContent=m[1]; b.setAttribute('aria-pressed',mode===m[0]);
+      b.onclick=function(){mode=m[0]; window.renderPsResults(last);}; bar.appendChild(b);});
+    if(data.error){var s=document.createElement('span'); s.className='upd'; s.textContent=data.error; bar.appendChild(s);}
+    orig(shown.map(function(r){return r.p;}));
+    var cards=document.getElementById('mobilePsCardsContainer').children, trs=document.getElementById('psTableBody').rows;
+    shown.forEach(function(r,i){
+      var html=(r.f.low?'<div class="pn-flag pn-low">⚠ Low performance · Shop TB '+tr(r.f.low.avg)+' tr/tháng'+(r.f.low.n>1?' · '+r.f.low.n+' PS, cần '+tr(r.f.low.need)+' tr':'')+'</div>':'')+
+        (r.f.train!==null?'<div class="pn-flag pn-train">● Cần đào tạo lại · Điểm gần nhất '+r.f.train+'%</div>':'');
+      [cards[i],trs[i]].forEach(function(el){var a=el&&el.querySelector('.status-active'); if(a) a.remove();});
+      if(!html) return;
+      if(cards[i]) cards[i].querySelector('.shop-card-addr').insertAdjacentHTML('afterend',html);
+      if(trs[i]) trs[i].cells[1].insertAdjacentHTML('beforeend',html);
+    });
+  };
+})();
+</script>
+<script id="ui-shop-invest">
+(function(){
+  var box=document.createElement('div'), grid=document.getElementById('modalShopMetaGrid'), cur='';
+  grid.parentNode.insertBefore(box,grid);
+  var open=window.openShopDetailModal;
+  window.openShopDetailModal=async function(id){
+    cur=id; box.innerHTML='';
+    open(id);
+    try{await loadSoAlertsData();}catch(e){return;}
+    if(cur!==id||!alertsCache) return;
+    var it=alertsCache.items.filter(function(x){return x.shop_id===id;})[0];
+    var p=it&&it.ps_invest;
+    if(p&&p.avg!==null&&!p.eligible) box.innerHTML='<div class="pn-flag pn-low" style="margin:0 0 10px">'+investHtml(p)+'</div>';
+  };
+})();
+</script>
 </body>
 </html>
